@@ -1,0 +1,39 @@
+import "server-only";
+import { redirect } from "next/navigation";
+
+import type { Profile } from "./types";
+import { createClient, isSupabaseConfigured } from "./supabase/server";
+
+/**
+ * التحقق من أن الطلب يأتي من المستخدم الإداري المخول،
+ * وإرجاع بيانات profile. في حال عدم التصريح يتم إعادة التوجيه
+ * إلى صفحة تسجيل الدخول.
+ */
+export async function requireAdmin(): Promise<Profile> {
+  if (!isSupabaseConfigured) {
+    // Supabase غير مُعدّ — توجيه إلى تسجيل الدخول حيث تظهر رسالة واضحة
+    redirect("/admin/login?not-configured=1");
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    redirect("/admin/login");
+  }
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error || !data || (data as Profile).role !== "admin") {
+    redirect("/admin/login");
+  }
+
+  return data as Profile;
+}

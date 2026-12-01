@@ -1,0 +1,234 @@
+"use client";
+
+import * as React from "react";
+import { Plus, Trash2, Pencil, X, Check } from "lucide-react";
+
+import { Button, Input, Label } from "@/components/ui/primitives";
+import {
+  createCategory,
+  updateCategory,
+  deleteCategory,
+} from "@/lib/actions/content";
+import { slugify } from "@/lib/utils";
+import type { Category } from "@/lib/types";
+
+export function CategoryManager({ categories }: { categories: Category[] }) {
+  const [expandedId, setExpandedId] = React.useState<string | null>(null);
+  const [error, setError] = React.useState("");
+
+  const refresh = () => {
+    // إعادة تحميل الصفحة لتحديث القائمة بعد التعديلات
+    setTimeout(() => window.location.reload(), 300);
+  };
+
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError("");
+    try {
+      await createCategory(new FormData(e.currentTarget));
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ");
+    }
+  };
+
+  const handleUpdate = async (
+    id: string,
+    formData: FormData,
+    slugTouched: boolean,
+    slug: string,
+    name: string
+  ) => {
+    setError("");
+    const fd = formData;
+    if (!slugTouched) fd.set("slug", slugify(name));
+    else fd.set("slug", slug);
+    try {
+      await updateCategory(id, fd);
+      setExpandedId(null);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ");
+    }
+  };
+
+  const handleDelete = async (cat: Category) => {
+    if (
+      !window.confirm(
+        `حذف التصنيف «${cat.name}»؟ سيتم فصل المشاريع المرتبطة به فقط (لن تُحذف).`
+      )
+    )
+      return;
+    setError("");
+    try {
+      await deleteCategory(cat.id);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {error && (
+        <div className="rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm text-red-600 dark:text-red-400">
+          {error}
+        </div>
+      )}
+
+      {/* إضافة تصنيف جديد */}
+      <form onSubmit={handleCreate} className="rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/40 p-5">
+        <h4 className="mb-4 text-sm font-medium tracking-wide">تصنيف جديد</h4>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="cat-name">الاسم</Label>
+            <Input id="cat-name" name="name" required placeholder="مثال: تصوير الأزياء" />
+          </div>
+          <div>
+            <Label htmlFor="cat-slug">الرابط (Slug)</Label>
+            <Input
+              id="cat-slug"
+              name="slug"
+              placeholder="يُولّد تلقائيًا"
+              onChange={(e) => {
+                // اسم slug غير مطلوب، القيمة تُولّد في الخادم إذا فُرغ
+              }}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Label htmlFor="cat-desc">وصف (اختياري)</Label>
+            <Input id="cat-desc" name="description" placeholder="وصف مختصر للتصنيف" />
+          </div>
+          <div className="sm:col-span-2 flex justify-end">
+            <Button type="submit" variant="outline" size="sm">
+              <Plus className="h-4 w-4" />
+              إضافة التصنيف
+            </Button>
+          </div>
+        </div>
+      </form>
+
+      {/* قائمة التصنيفات */}
+      {categories.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-[var(--fg)]/15 p-8 text-center text-sm text-[var(--fg)]/45">
+          لا توجد تصنيفات بعد.
+        </p>
+      ) : (
+        <ul className="space-y-3">
+          {categories.map((cat) => (
+            <li
+              key={cat.id}
+              className="rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/40 p-5"
+            >
+              {expandedId === cat.id ? (
+                <CategoryEditForm
+                  category={cat}
+                  onCancel={() => setExpandedId(null)}
+                  onSave={(fd, touched, slug, name) =>
+                    handleUpdate(cat.id, fd, touched, slug, name)
+                  }
+                />
+              ) : (
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-medium">{cat.name}</p>
+                    <p className="text-xs text-[var(--fg)]/45">/{cat.slug}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(cat.id)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)]/55 transition hover:bg-[var(--fg)]/5 hover:text-accent"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(cat)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)]/55 transition hover:bg-red-500/10 hover:text-red-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function CategoryEditForm({
+  category,
+  onCancel,
+  onSave,
+}: {
+  category: Category;
+  onCancel: () => void;
+  onSave: (
+    fd: FormData,
+    touched: boolean,
+    slug: string,
+    name: string
+  ) => void;
+}) {
+  const [name, setName] = React.useState(category.name);
+  const [slug, setSlug] = React.useState(category.slug);
+  const [touched, setTouched] = React.useState(true);
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(new FormData(e.currentTarget), touched, slug, name);
+      }}
+      className="space-y-4"
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label>الاسم</Label>
+          <Input
+            name="name"
+            value={name}
+            required
+            onChange={(e) => {
+              setName(e.target.value);
+              if (!touched) setSlug(slugify(e.target.value));
+            }}
+          />
+        </div>
+        <div>
+          <Label>الرابط (Slug)</Label>
+          <Input
+            name="slug"
+            value={slug}
+            onChange={(e) => {
+              setSlug(e.target.value);
+              setTouched(true);
+            }}
+          />
+        </div>
+      </div>
+      <div>
+        <Label>الوصف</Label>
+        <Input name="description" defaultValue={category.description ?? ""} />
+      </div>
+      <div className="flex justify-end gap-3">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--fg)]/15 px-4 py-2 text-sm text-[var(--fg)]/70"
+        >
+          <X className="h-4 w-4" />
+          إلغاء
+        </button>
+        <Button type="submit" variant="primary" size="sm">
+          <Check className="h-4 w-4" />
+          حفظ
+        </Button>
+      </div>
+    </form>
+  );
+}
