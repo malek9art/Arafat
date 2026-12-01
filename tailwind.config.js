@@ -33,7 +33,15 @@ const config = {
       },
       fontFamily: {
         sans: [
-          "Thmanyah",
+          "IBM Plex Sans Arabic",
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "sans-serif",
+        ],
+        display: [
+          "IBM Plex Sans Arabic",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
@@ -41,7 +49,7 @@ const config = {
           "sans-serif",
         ],
         serif: [
-          "Thmanyah",
+          "IBM Plex Sans Arabic",
           "ui-serif",
           "Georgia",
           "Cambria",
@@ -108,12 +116,46 @@ const config = {
           "0%": { opacity: "0", transform: "translateY(-8px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        "slide-right": {
+          "0%": { opacity: "0", transform: "translateX(100%)" },
+          "100%": { opacity: "1", transform: "translateX(0)" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-10px)" },
+        },
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+        "gradient-x": {
+          "0%, 100%": { "background-position": "0% 50%" },
+          "50%": { "background-position": "100% 50%" },
+        },
+        shimmer: {
+          "0%": { "background-position": "-200% 0" },
+          "100%": { "background-position": "200% 0" },
+        },
+        "pulse-soft": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.6" },
+        },
+        "spin-slow": {
+          to: { transform: "rotate(360deg)" },
+        },
       },
       animation: {
         "fade-up": "fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both",
         "fade-in": "fade-in 0.9s ease-out both",
         "slow-zoom": "slow-zoom 16s ease-out forwards",
         "slide-down": "slide-down 0.4s ease-out both",
+        "slide-right": "slide-right 0.4s cubic-bezier(0.22, 1, 0.36, 1) both",
+        float: "float 6s ease-in-out infinite",
+        marquee: "marquee 32s linear infinite",
+        "gradient-x": "gradient-x 8s ease infinite",
+        shimmer: "shimmer 2.5s linear infinite",
+        "pulse-soft": "pulse-soft 3s ease-in-out infinite",
+        "spin-slow": "spin-slow 18s linear infinite",
       },
     },
   },

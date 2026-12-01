@@ -79,21 +79,24 @@ export default async function HomePage() {
 
             {/* البقية — شبكة تحريرية بأحجام متنوعة */}
             {rest.length > 0 && (
-              <Reveal>
                 <div className="grid gap-6 md:grid-cols-2">
                   {rest.slice(0, 4).map((project, i) => (
-                    <ProjectCard
+                    <Reveal
                       key={project.id}
-                      project={project}
-                      category={
-                        categories.find((c) => c.id === project.category_id) ??
-                        null
-                      }
-                      variant={i % 2 === 1 ? "wide" : "default"}
-                    />
+                      variant={i % 2 === 1 ? "left" : "up"}
+                      delay={i * 120}
+                    >
+                      <ProjectCard
+                        project={project}
+                        category={
+                          categories.find((c) => c.id === project.category_id) ??
+                            null
+                        }
+                        variant={i % 2 === 1 ? "wide" : "default"}
+                      />
+                    </Reveal>
                   ))}
                 </div>
-              </Reveal>
             )}
           </div>
         )}
@@ -138,24 +141,25 @@ export default async function HomePage() {
               className="mb-12"
             />
             <div className="grid gap-px overflow-hidden rounded-2xl border border-fg/12 bg-fg/12 sm:grid-cols-2 lg:grid-cols-3">
-              {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/portfolio?category=${cat.slug}`}
-                  className="group flex items-center justify-between gap-4 bg-bg p-7 transition-colors duration-300 hover:bg-fg/[0.02]"
-                >
-                  <div className="flex flex-col gap-1">
-                    <span className="font-display text-lg font-semibold text-fg transition-colors group-hover:text-accent">
-                      {cat.name}
-                    </span>
-                    {cat.description && (
-                      <span className="line-clamp-2 text-xs leading-relaxed text-fg/45">
-                        {cat.description}
+              {categories.map((cat, i) => (
+                <Reveal key={cat.id} variant="up" delay={i * 90}>
+                  <Link
+                    href={`/portfolio?category=${cat.slug}`}
+                    className="group flex h-full items-center justify-between gap-4 bg-bg p-7 transition-all duration-300 hover:bg-fg/[0.03]"
+                  >
+                    <div className="flex flex-col gap-1">
+                      <span className="font-display text-lg font-semibold text-fg transition-colors group-hover:text-accent">
+                        {cat.name}
                       </span>
-                    )}
-                  </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-fg/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-accent" />
-                </Link>
+                      {cat.description && (
+                        <span className="line-clamp-2 text-xs leading-relaxed text-fg/45">
+                          {cat.description}
+                        </span>
+                      )}
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-fg/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-accent" />
+                  </Link>
+                </Reveal>
               ))}
             </div>
           </section>

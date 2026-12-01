@@ -130,7 +130,7 @@ export function AdminNav() {
           onClick={() => setOpen(false)}
         >
           <div
-            className="absolute inset-y-0 right-0 w-72 max-w-[85vw] animate-slide-down overflow-hidden bg-ink-950 shadow-2xl"
+            className="absolute inset-y-0 right-0 w-72 max-w-[85vw] animate-slide-right overflow-hidden bg-ink-950 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button

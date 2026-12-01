@@ -63,10 +63,10 @@ body {
 }
 
 /* ============================================================
-   خط ثمانية كخط أساسي
+   خط IBM Plex Sans Arabic كخط أساسي للعناوين والنصوص
    ============================================================ */
 .font-display {
-  font-family: "Thmanyah", ui-serif, Georgia, serif;
+  font-family: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -149,6 +149,100 @@ body {
   }
   .hairline-strong {
     border-color: rgb(var(--fg-rgb) / 0.22);
+  }
+
+  /* تدرج نصي فاخر للعناوين البارزة */
+  .text-gradient {
+    background-image: linear-gradient(
+      120deg,
+      var(--fg) 0%,
+      rgb(var(--accent-rgb)) 55%,
+      var(--fg) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* سطح زجاجي (glass) للعناصر المرتفعة مثل ألواح التحكم */
+  .glass {
+    background-color: rgb(var(--bg-rgb) / 0.72);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  .glass-dark {
+    background-color: rgb(17 15 12 / 0.72);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  /* إطار متدرج متحرك (يحتاج .relative على العنصر) */
+  .border-gradient {
+    position: relative;
+  }
+  .border-gradient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      130deg,
+      rgb(var(--accent-rgb) / 0.6),
+      transparent 40%,
+      transparent 60%,
+      rgb(var(--accent-rgb) / 0.6)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.7;
+    transition: opacity 0.4s ease;
+  }
+  .border-gradient:hover::before {
+    opacity: 1;
+  }
+
+  /* تأثير shimmer لسقالات التحميل */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--fg-rgb) / 0.06) 25%,
+      rgb(var(--fg-rgb) / 0.14) 50%,
+      rgb(var(--fg-rgb) / 0.06) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.5s linear infinite;
+  }
+
+  /* خط فاصل عريض بنقطة مركزية (قسم مميز) */
+  .divider-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* ظهور مرقّب متدرج عند التمرير عبر scroll-driven (مدعوم في المتصفحات الحديثة) */
+  @supports (animation-timeline: view()) {
+    @keyframes reveal-on-scroll {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .reveal-on-scroll {
+      animation: reveal-on-scroll both linear;
+      animation-timeline: view();
+      animation-range: entry 5% cover 35%;
+    }
   }
 
   /* تخطيطات متمانعة */

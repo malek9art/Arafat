@@ -110,14 +110,44 @@ export async function deleteMessage(messageId: string) {
  * ------------------------------------------------------------------ */
 
 export async function loginAction(formData: FormData) {
-  const email = (formData.get("email") as string) ?? "";
+  const email = ((formData.get("email") as string) ?? "").trim();
   const password = (formData.get("password") as string) ?? "";
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) {
-    return { ok: false, error: error.message };
+  if (!email || !password) {
+    return { ok: false, error: "أدخل البريد الإلكتروني وكلمة المرور." };
   }
+
+  const supabase = await createClient();
+  const { error, data } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) {
+    // تحويل أخطاء Supabase إلى رسائل عربية واضحة ومرتبة حسب السبب
+    const code = error.code ?? "";
+    let message = error.message;
+    if (
+      code === "invalid_credentials" ||
+      /invalid login credentials/i.test(error.message)
+    ) {
+      message = "البريد الإلكتروني أو كلمة المرور غير صحيحة. تحقق من البيانات وحاول مرة أخرى.";
+    } else if (/email not confirmed/i.test(error.message)) {
+      message = "البريد الإلكتروني غير مفعّل. تحقّق من صندوق الوارد واستقبل رابط التفعيل.";
+    } else if (/network|fetch|aborted|timeout/i.test(error.message)) {
+      message = "تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.";
+    } else if (/user not found/i.test(error.message)) {
+      message = "لا يوجد حساب بهذا البريد. تحقّق من البريد الإلكتروني.";
+    }
+    return { ok: false, error: message };
+  }
+
+  // تأكيد نجاح تسجيل الدخول ووجود المستخدم
+  const userId = (data as { user?: { id?: string } } | null)?.user?.id;
+  if (!userId) {
+    return { ok: false, error: "تعذّر تأكيد الجلسة. جرّب مرة أخرى." };
+  }
+
   return { ok: true };
 }
 
