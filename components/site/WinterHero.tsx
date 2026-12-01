@@ -8,6 +8,7 @@ import {
   CalendarDays,
   Snowflake,
   Sparkles,
+  Camera,
 } from "lucide-react";
 
 import { WinterShader } from "./WinterShader";
@@ -26,12 +27,16 @@ const Camera3D = dynamic(
 );
 
 /**
- * Hero احترافي عالٍ لرحلة التصوير الفوتوغرافي في ليل شتاء "كالدفيك".
- * - يُعبّر عن **الإيفنت**: ملصق الحدث، العنوان، سطر داعم، وشريط معلومات.
- * - يُعبّر عن **BTS**: شارة BTS، زر "Behind the scenes"، والسطر الداعم.
- * - يضم **الكاميرا ثلاثية الأبعاد** كعنصر محوري عصري:
- *   على الكمبيوتر يظهر في الجهة اليمنى عموديًا، وعلى الجوال يظهر كخلفية
- *   عائمة خلف النص. خلفية shader WebGL تظل ظاهرة من جميع الجهات.
+ * هيرو احترافي وعصري — رحلة التصوير الفوتوغرافي في ليل شتاء «كالدويـك».
+ *
+ * التصميم:
+ * - خلفية shader WebGL (ليل شتوي + أعمدة ضوئية).
+ * - عمود نصّي (يسار/أعلى) يحمل تأكيد **الإيفنت** (ملصق الحدث، عنوان، سطر داعم،
+ *   زر الانضمام، شريط معلومات) وتأكيد **BTS** (شارة، زر «من وراء الكواليس»).
+ * - صندوق عرض احترافي للكاميرا ثلاثية الأبعاد (stage): إطار دائري مُظلّل،
+ *   توهّج خلفيّ، وظل تماس أرضي — كل ذلك على الكمبيوتر يظهر beside النص،
+ *   وعلى الجوال يظهر ك panel منسق تحت النص.
+ * - لغة عربية بالكامل، اتجاه RTL سليم، ومتوافق مع تقليل الحركة.
  */
 export function WinterHero() {
   return (
@@ -39,115 +44,136 @@ export function WinterHero() {
       {/* خلفية shader (WebGL أو إسقاط CSS) */}
       <WinterShader />
 
-      {/* ستار تعتيم احترافي — مركزي على الجوال، متدرج نحو اليسار على الكمبيوتر */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 80% 62% at 50% 46%, rgba(3,7,18,0.78), rgba(3,7,18,0.28) 58%, transparent 82%)",
-        }}
-      />
-      <div className="pointer-events-none absolute inset-0 lg:bg-[linear-gradient(90deg,rgba(3,7,18,0.86)_0%,rgba(3,7,18,0.45)_38%,rgba(3,7,18,0)_62%)]" />
-      {/* تدرج سفلي لدعم وضوح شريط المعلومات */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#030712]/90 to-transparent" />
+      {/* ستار تعتيم احترافي: تركيز قوي على جهة النص لضمان الوضوح */}
+      <div className="pointer-events-none absolute inset-0" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_90%_at_18%_42%,rgba(3,7,18,0.86)_0%,rgba(3,7,18,0.42)_42%,rgba(3,7,18,0)_72%)] lg:bg-[radial-gradient(90%_80%_at_8%_50%,rgba(3,7,18,0.88)_0%,rgba(3,7,18,0.4)_46%,rgba(3,7,18,0)_76%)]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#030712]/90 to-transparent" />
 
-      {/* الكاميرا ثلاثية الأبعاد — خلفية عائمة على الجوال، عمود يميني على الكمبيوتر */}
-      <div className="pointer-events-none absolute inset-0 z-0 lg:static lg:z-10 lg:inset-auto lg:right-0 lg:top-0 lg:h-full lg:w-[52%] lg:pointer-events-auto">
-        <Camera3D />
-      </div>
+      {/* المحتوى الرئيسي: عمود نصّي + صندوق عرض الكاميرا */}
+      <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col items-center justify-center gap-12 px-5 py-24 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:px-16 lg:py-0">
+        {/* ────────────────────── عمود النص ────────────────────── */}
+        <div className="flex w-full max-w-xl flex-col items-start gap-6 lg:max-w-md">
+          {/* ملصق الإيفنت (حدث التصوير الشتوي) */}
+          <div
+            className="inline-flex animate-fade-in items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 backdrop-blur-md"
+            style={{ animationDelay: "0.05s" }}
+          >
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ffa84d] opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ffa84d] shadow-[0_0_10px_#ffa84d]" />
+            </span>
+            <span className="text-sm font-medium tracking-wide text-white/90">
+              تصوير ليل كالدويك
+            </span>
+            <span className="text-xs text-white/40">· يناير – مارس</span>
+          </div>
 
-      {/* المحتوى (الإيفنت + BTS) — مركز على الجوال، أيسر على الكمبيوتر */}
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-7 px-4 py-28 text-center lg:absolute lg:inset-0 lg:left-0 lg:top-0 lg:mx-0 lg:max-w-none lg:flex lg:items-center lg:justify-start lg:px-14 lg:py-0 lg:text-start">
-        {/* ملصق الإيفنت */}
-        <div
-          className="inline-flex animate-fade-in items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 backdrop-blur-md"
-          style={{ animationDelay: "0.05s" }}
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ffa84d] opacity-60" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ffa84d] shadow-[0_0_10px_#ffa84d]" />
-          </span>
-          <span className="text-sm font-medium tracking-wide text-white/90">
-            Kaldvik Night Photography
-          </span>
-          <span className="text-xs text-white/40">· January to March</span>
+          {/* شارة BTS — من وراء الكواليس */}
+          <div
+            className="inline-flex animate-fade-in items-center gap-2 rounded-full border border-[#66ebd6]/30 bg-[#66ebd6]/5 px-4 py-1.5 backdrop-blur-md"
+            style={{ animationDelay: "0.15s" }}
+          >
+            <Clapperboard className="h-3.5 w-3.5 text-[#66ebd6]" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#66ebd6]">
+              BTS
+            </span>
+            <span className="text-xs text-white/55">من وراء الكواليس</span>
+          </div>
+
+          {/* العنوان الرئيسي */}
+          <h1
+            className="font-display animate-fade-up text-[2rem] font-semibold leading-[1.22] tracking-[-0.01em] text-white sm:text-[2.6rem] lg:text-[3.1rem]"
+            style={{ animationDelay: "0.25s" }}
+          >
+            حيث تعلو <span className="bg-gradient-to-r from-white via-[#ffa84d] to-[#ff66b3] bg-clip-text text-transparent">أعمدة الضوء</span> عند عشرين تحت الصفر
+          </h1>
+
+          {/* السطر الداعم — يربط الإيفنت بـ BTS */}
+          <p
+            className="animate-fade-up text-base leading-relaxed text-white/72 sm:text-lg"
+            style={{ animationDelay: "0.4s" }}
+          >
+            رحلة شتوية محدودة إلى ليل كالدويك المتجمد — انضم إلى الرحلة،
+            أو انتقل إلى ما وراء الكواليس لترى كيف تُلتقط أعمدة الضوء.
+          </p>
+
+          {/* الزرين: انضمام الإيفنت + دخول BTS */}
+          <div
+            className="flex flex-wrap items-center gap-4 pt-1 animate-fade-up"
+            style={{ animationDelay: "0.5s" }}
+          >
+            <a
+              href="/contact"
+              className="group inline-flex items-center gap-2 rounded-full bg-[#ffa84d] px-7 py-3.5 text-sm font-semibold text-[#030712] shadow-[0_8px_30px_-8px_rgba(255,168,77,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#ffb46a]"
+            >
+              انضم إلى رحلة الشتاء
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </a>
+            <a
+              href="/portfolio"
+              className="group inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-7 py-3.5 text-sm font-medium text-white backdrop-blur-md transition-colors duration-300 hover:border-[#66ebd6]/60 hover:bg-[#66ebd6]/10"
+            >
+              <Clapperboard className="h-4 w-4 text-[#66ebd6]" />
+              من وراء الكواليس
+            </a>
+          </div>
+
+          {/* شريط معلومات الإيفنت — تنسيق احترافي */}
+          <div
+            className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-5 text-xs text-white/60 animate-fade-up"
+            style={{ animationDelay: "0.6s" }}
+          >
+            <span className="inline-flex items-center gap-1.5 font-medium text-white/80">
+              <MapPin className="h-3.5 w-3.5 text-[#ffa84d]" /> كالدويك
+            </span>
+            <span className="text-white/20">·</span>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="h-3.5 w-3.5 text-[#ffa84d]" /> يناير – مارس
+            </span>
+            <span className="text-white/20">·</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Snowflake className="h-3.5 w-3.5 text-[#66ebd6]" /> −٢٠°م
+            </span>
+            <span className="text-white/20">·</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-[#ff66b3]" /> مقاعد محدودة
+            </span>
+          </div>
         </div>
 
-        {/* شارة BTS — ما وراء الكواليس */}
+        {/* ──────────────── صندوق عرض الكاميرا (stage) ───────────────── */}
         <div
-          className="inline-flex animate-fade-in items-center gap-2 rounded-full border border-[#66ebd6]/30 bg-[#66ebd6]/5 px-4 py-1.5 backdrop-blur-md"
-          style={{ animationDelay: "0.15s" }}
-        >
-          <Clapperboard className="h-3.5 w-3.5 text-[#66ebd6]" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#66ebd6]">
-            BTS
-          </span>
-          <span className="text-xs text-white/55">Behind the scenes</span>
-        </div>
-
-        {/* العنوان — يتدفّق طبيعيًا (سطر واحد على الجوال) */}
-        <h1
-          className="font-display max-w-2xl animate-fade-up font-semibold leading-[1.06] tracking-[-0.02em] text-white"
-          style={{ fontSize: "clamp(2rem, 5vw, 3.25rem)", animationDelay: "0.25s" }}
-        >
-          Where the{" "}
-          <span className="bg-gradient-to-r from-white via-[#ffa84d] to-[#ff66b3] bg-clip-text text-transparent">
-            light pillars
-          </span>{" "}
-          rise at minus twenty
-        </h1>
-
-        {/* سطر داعم يربط الإيفنت بـ BTS */}
-        <p
-          className="max-w-xl animate-fade-up text-base leading-relaxed text-white/72 sm:text-lg"
+          className="animate-fade-in relative w-full max-w-md lg:max-w-[26rem]"
           style={{ animationDelay: "0.4s" }}
         >
-          A limited winter expedition into Kaldvik&apos;s frozen night — join the
-          trip, or step behind the scenes to see how the light pillars are
-          captured.
-        </p>
-
-        {/* الزرين: انضمام الإيفنت + دخول BTS */}
-        <div
-          className="flex flex-wrap items-center gap-4 pt-1 animate-fade-up"
-          style={{ animationDelay: "0.5s" }}
-        >
-          <a
-            href="/contact"
-            className="group inline-flex items-center gap-2 rounded-full bg-white px-9 py-3.5 text-sm font-medium text-[#030712] transition-transform duration-300 hover:scale-[1.03] hover:bg-white/90"
-          >
-            Join a winter trip
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </a>
-          <a
-            href="/portfolio"
-            className="group inline-flex items-center gap-2 rounded-full border border-white/30 px-9 py-3.5 text-sm font-medium text-white backdrop-blur-md transition-colors duration-300 hover:border-white/70 hover:bg-white/5"
-          >
-            <Clapperboard className="h-4 w-4 text-[#66ebd6]" />
-            Behind the scenes
-          </a>
-        </div>
-
-        {/* شريط معلومات الإيفنت — احترافي */}
-        <div
-          className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/55 animate-fade-up"
-          style={{ animationDelay: "0.6s" }}
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-[#ffa84d]" /> Kaldvik
-          </span>
-          <span className="text-white/20">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <CalendarDays className="h-3.5 w-3.5 text-[#ffa84d]" /> January–March
-          </span>
-          <span className="text-white/20">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <Snowflake className="h-3.5 w-3.5 text-[#66ebd6]" /> −20°C
-          </span>
-          <span className="text-white/20">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-[#ff66b3]" /> Limited spots
-          </span>
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(120%_90%_at_50%_35%,rgba(255,168,77,0.10),transparent_60%)] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur-sm lg:aspect-[4/5.1]">
+            {/* وهج خلفيّ ناعم داخل الإطار */}
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(60% 45% at 50% 48%, rgba(255,168,77,0.16), transparent 70%)",
+              }}
+            />
+            {/* الكاميرا ثلاثية الأبعاد تملأ الإطار */}
+            <div className="absolute inset-0">
+              <Camera3D />
+            </div>
+            {/* إطار داخلي دقيق لزيادة الاحترافية */}
+            <div className="pointer-events-none absolute inset-3 rounded-[1.6rem] border border-white/5" />
+            {/* بطاقة تعليق احترافية */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between p-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#030712]/60 px-4 py-2 backdrop-blur-md">
+                <Camera className="h-3.5 w-3.5 text-[#ffa84d]" />
+                <span className="text-[11px] font-medium tracking-wide text-white/70">
+                  الكاميرا · ثلاثية الأبعاد
+                </span>
+              </div>
+              <span className="text-[10px] uppercase tracking-[0.3em] text-white/35">
+                Kaldvik · BTS
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
