@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, MessageCircle, Phone } from "lucide-react";
 
-import { Hero } from "@/components/site/Hero";
+import { WinterHero } from "@/components/site/WinterHero";
 import { FeaturedProject } from "@/components/site/FeaturedProject";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import {
@@ -21,22 +21,11 @@ export default async function HomePage() {
     isSupabaseConfigured ? getCategories() : Promise.resolve([]),
   ]);
 
-  const heroTitle = profile?.hero_title || profile?.full_name || "عرفات المقرعي";
-  const heroSubtitle =
-    profile?.tagline ||
-    "ألتقط الضوء واللحظة في صور تبقى أثرًا طويلًا — فن الصورة في بساطة مؤثّرة.";
-  const heroTagline = profile?.hero_subtitle;
-
   const [lead, ...rest] = projects;
 
   return (
     <>
-      <Hero
-        title={heroTitle}
-        subtitle={heroSubtitle}
-        tagline={heroTagline}
-        heroImages={profile?.hero_images ?? []}
-      />
+      <WinterHero />
 
       {/* ===== أبرز الأعمال — تركيب تحريري ===== */}
       <section id="latest" className="container-luxe py-26 sm:py-34">
