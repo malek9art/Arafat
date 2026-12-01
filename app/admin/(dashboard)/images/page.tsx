@@ -22,7 +22,7 @@ export default async function AdminImagesPage() {
     <div className="space-y-8">
       <header>
         <h1 className="text-3xl font-semibold tracking-wide">إدارة الصور</h1>
-        <p className="mt-2 text-sm text-[var(--fg)]/55">
+        <p className="mt-2 text-sm text-fg/55">
           كل الصور المرتبطة بالمشاريع. التعديل والترتيب متاحان داخل صفحة كل
           مشروع.
         </p>
@@ -46,19 +46,19 @@ export default async function AdminImagesPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <Card className="p-5">
               <p className="text-3xl font-semibold">{images.length}</p>
-              <p className="mt-1 text-sm text-[var(--fg)]/55">إجمالي الصور</p>
+              <p className="mt-1 text-sm text-fg/55">إجمالي الصور</p>
             </Card>
             <Card className="p-5">
               <p className="text-3xl font-semibold">
                 {projects.length}
               </p>
-              <p className="mt-1 text-sm text-[var(--fg)]/55">عدد المشاريع</p>
+              <p className="mt-1 text-sm text-fg/55">عدد المشاريع</p>
             </Card>
             <Card className="p-5">
               <p className="text-3xl font-semibold">
                 {projects.filter((p) => p.status === "published").length}
               </p>
-              <p className="mt-1 text-sm text-[var(--fg)]/55">مشاريع منشورة</p>
+              <p className="mt-1 text-sm text-fg/55">مشاريع منشورة</p>
             </Card>
           </div>
 
@@ -68,7 +68,7 @@ export default async function AdminImagesPage() {
               return (
                 <div
                   key={img.id}
-                  className="group overflow-hidden rounded-xl border border-[var(--fg)]/10 bg-[var(--bg)]/50"
+                  className="group overflow-hidden rounded-xl border border-fg/10 bg-bg/50"
                 >
                   <div className="relative">
                     <img
@@ -94,7 +94,7 @@ export default async function AdminImagesPage() {
                       <p className="truncate text-xs font-medium">
                         {img.title || img.original_name || "بدون عنوان"}
                       </p>
-                      <p className="mt-0.5 text-2xs text-[var(--fg)]/40">
+                      <p className="mt-0.5 text-2xs text-fg/40">
                         {formatDateTime(img.created_at)}
                       </p>
                     </div>

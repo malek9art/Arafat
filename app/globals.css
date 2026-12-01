@@ -3,9 +3,12 @@
 @tailwind utilities;
 
 :root {
+  --bg-rgb: 250 247 242;
+  --fg-rgb: 15 15 15;
+  --muted: #57534e;
+  /* للاستعمال المباشر كقيم CSS */
   --bg: #faf7f2;
   --fg: #0f0f0f;
-  --muted: #57534e;
 }
 
 html {
@@ -21,6 +24,8 @@ body {
 }
 
 .dark body {
+  --bg-rgb: 10 10 10;
+  --fg-rgb: 250 247 242;
   --bg: #0a0a0a;
   --fg: #faf7f2;
 }
@@ -83,10 +88,10 @@ body {
 /* مدخلات موحّدة */
 @layer components {
   .input-base {
-    @apply w-full rounded-md border border-stone-500/30 bg-transparent px-4 py-3 text-base text-[var(--fg)] outline-none transition placeholder:text-stone-500/60 focus:border-accent focus:ring-1 focus:ring-accent/40;
+    @apply w-full rounded-md border border-stone-500/30 bg-transparent px-4 py-3 text-base text-fg outline-none transition placeholder:text-stone-500/60 focus:border-accent focus:ring-1 focus:ring-accent/40;
   }
   .label-base {
-    @apply mb-1.5 block text-sm font-medium tracking-wide text-[var(--fg)]/80;
+    @apply mb-1.5 block text-sm font-medium tracking-wide text-fg/80;
   }
   .container-luxe {
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
@@ -95,7 +100,7 @@ body {
     @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
   }
   .hairline {
-    @apply border-[var(--fg)]/10;
+    border-color: rgb(var(--fg-rgb) / 0.1);
   }
 }
 

@@ -33,7 +33,7 @@ export default async function MessageDetailPage({
       <header>
         <Link
           href="/admin/messages"
-          className="mb-6 inline-flex items-center gap-1.5 text-sm text-[var(--fg)]/55 transition hover:text-accent"
+          className="mb-6 inline-flex items-center gap-1.5 text-sm text-fg/55 transition hover:text-accent"
         >
           <ArrowRight className="h-4 w-4" />
           رجوع إلى الرسائل
@@ -43,7 +43,7 @@ export default async function MessageDetailPage({
             <h1 className="text-3xl font-semibold tracking-wide">
               {message.name}
             </h1>
-            <p className="mt-1 text-sm text-[var(--fg)]/55">{message.email}</p>
+            <p className="mt-1 text-sm text-fg/55">{message.email}</p>
           </div>
           <Badge
             tone={

@@ -17,7 +17,7 @@ export function ProjectCard({
   return (
     <Link
       href={`/portfolio/${project.slug}`}
-      className="group relative block overflow-hidden rounded-2xl border border-[var(--fg)]/10 bg-[var(--fg)]/5"
+      className="group relative block overflow-hidden rounded-2xl border border-fg/10 bg-fg/5"
     >
       {cover ? (
         <div className="relative overflow-hidden">
@@ -31,8 +31,8 @@ export function ProjectCard({
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950/75 via-ink-950/10 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-95" />
         </div>
       ) : (
-        <div className="flex aspect-[4/3] w-full items-center justify-center bg-[var(--fg)]/8">
-          <span className="text-2xs uppercase tracking-[0.3em] text-[var(--fg)]/40">
+        <div className="flex aspect-[4/3] w-full items-center justify-center bg-fg/8">
+          <span className="text-2xs uppercase tracking-[0.3em] text-fg/40">
             لا توجد صورة غلاف
           </span>
         </div>

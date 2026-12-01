@@ -28,7 +28,7 @@ export default async function AdminProjectsPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-wide">المشاريع</h1>
-          <p className="mt-2 text-sm text-[var(--fg)]/55">
+          <p className="mt-2 text-sm text-fg/55">
             أنشئ المشاريع، أضف الصور، وانشرها أو أخفِها حسب الحاجة.
           </p>
         </div>
@@ -53,10 +53,10 @@ export default async function AdminProjectsPage() {
           </Link>
         </EmptyState>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[var(--fg)]/10">
+        <div className="overflow-hidden rounded-2xl border border-fg/10">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[var(--fg)]/10 bg-[var(--fg)]/[0.03] text-2xs uppercase tracking-[0.2em] text-[var(--fg)]/45">
+              <tr className="border-b border-fg/10 bg-fg/[0.03] text-2xs uppercase tracking-[0.2em] text-fg/45">
                 <th className="px-5 py-3.5 text-start font-medium">المشروع</th>
                 <th className="px-5 py-3.5 text-start font-medium">التصنيف</th>
                 <th className="hidden px-5 py-3.5 text-start font-medium sm:table-cell">
@@ -66,9 +66,9 @@ export default async function AdminProjectsPage() {
                 <th className="px-5 py-3.5" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--fg)]/8">
+            <tbody className="divide-y divide-fg/8">
               {projects.map((project) => (
-                <tr key={project.id} className="transition hover:bg-[var(--fg)]/[0.02]">
+                <tr key={project.id} className="transition hover:bg-fg/[0.02]">
                   <td className="px-5 py-4">
                     <Link
                       href={`/admin/projects/${project.id}`}
@@ -76,14 +76,14 @@ export default async function AdminProjectsPage() {
                     >
                       {project.title}
                     </Link>
-                    <p className="mt-0.5 text-xs text-[var(--fg)]/40">
+                    <p className="mt-0.5 text-xs text-fg/40">
                       /{project.slug}
                     </p>
                   </td>
-                  <td className="px-5 py-4 text-[var(--fg)]/70">
+                  <td className="px-5 py-4 text-fg/70">
                     {catName(project.category_id)}
                   </td>
-                  <td className="hidden px-5 py-4 text-[var(--fg)]/70 sm:table-cell">
+                  <td className="hidden px-5 py-4 text-fg/70 sm:table-cell">
                     {project.project_date ? formatDate(project.project_date) : "—"}
                   </td>
                   <td className="px-5 py-4">
@@ -114,7 +114,7 @@ function ProjectRowActions({ project }: { project: Project }) {
       <Link
         href={`/admin/projects/${project.id}`}
         aria-label="تعديل المشروع"
-        className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)]/55 transition hover:bg-[var(--fg)]/5 hover:text-accent"
+        className="flex h-8 w-8 items-center justify-center rounded-lg text-fg/55 transition hover:bg-fg/5 hover:text-accent"
       >
         <Pencil className="h-4 w-4" />
       </Link>
@@ -124,7 +124,7 @@ function ProjectRowActions({ project }: { project: Project }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="عرض المشروع"
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)]/55 transition hover:bg-[var(--fg)]/5 hover:text-accent"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-fg/55 transition hover:bg-fg/5 hover:text-accent"
         >
           <Eye className="h-4 w-4" />
         </a>

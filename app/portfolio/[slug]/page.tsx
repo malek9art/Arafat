@@ -59,11 +59,11 @@ export default async function ProjectDetailPage({
   return (
     <article className="animate-fade-in">
       {/* رأس المشروع */}
-      <header className="border-b border-[var(--fg)]/10 bg-[var(--bg)]/40">
+      <header className="border-b border-fg/10 bg-bg/40">
         <div className="container-luxe py-14 sm:py-20">
           <Link
             href="/portfolio"
-            className="mb-8 inline-flex items-center gap-2 text-sm text-[var(--fg)]/55 transition hover:text-accent"
+            className="mb-8 inline-flex items-center gap-2 text-sm text-fg/55 transition hover:text-accent"
           >
             <ArrowRight className="h-4 w-4" />
             رجوع إلى المعرض
@@ -81,11 +81,11 @@ export default async function ProjectDetailPage({
                 {project.title}
               </h1>
               {project.description && (
-                <p className="mt-5 leading-relaxed text-[var(--fg)]/70">
+                <p className="mt-5 leading-relaxed text-fg/70">
                   {project.description}
                 </p>
               )}
-              <div className="mt-6 flex flex-wrap items-center gap-5 text-sm text-[var(--fg)]/55">
+              <div className="mt-6 flex flex-wrap items-center gap-5 text-sm text-fg/55">
                 {project.project_date && (
                   <span className="inline-flex items-center gap-2">
                     <CalendarDays className="h-4 w-4 text-accent" />
@@ -110,7 +110,7 @@ export default async function ProjectDetailPage({
       {/* المعرض */}
       <div className="container-luxe py-12 sm:py-16">
         {images.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--fg)]/20 px-6 py-20 text-center">
+          <div className="rounded-2xl border border-dashed border-fg/20 px-6 py-20 text-center">
             <p className="text-lg font-medium">لا توجد صور في هذا المشروع بعد</p>
             <Link href="/portfolio" className="mt-4 inline-block">
               <Button variant="outline" size="sm">
@@ -124,16 +124,16 @@ export default async function ProjectDetailPage({
       </div>
 
       {/* الانتقال بين المشاريع */}
-      <nav className="border-t border-[var(--fg)]/10">
+      <nav className="border-t border-fg/10">
         <div className="container-luxe grid gap-4 py-10 sm:grid-cols-2">
           {siblings.prev ? (
             <Link
               href={`/portfolio/${siblings.prev.slug}`}
-              className="group flex items-center gap-4 rounded-2xl border border-[var(--fg)]/10 p-5 transition hover:border-[var(--fg)]/30"
+              className="group flex items-center gap-4 rounded-2xl border border-fg/10 p-5 transition hover:border-fg/30"
             >
-              <ArrowRight className="h-5 w-5 shrink-0 text-[var(--fg)]/40 transition group-hover:translate-x-1 group-hover:text-accent" />
+              <ArrowRight className="h-5 w-5 shrink-0 text-fg/40 transition group-hover:translate-x-1 group-hover:text-accent" />
               <div>
-                <p className="text-2xs uppercase tracking-[0.3em] text-[var(--fg)]/45">
+                <p className="text-2xs uppercase tracking-[0.3em] text-fg/45">
                   السابق
                 </p>
                 <p className="font-medium">{siblings.prev.title}</p>
@@ -145,15 +145,15 @@ export default async function ProjectDetailPage({
           {siblings.next && (
             <Link
               href={`/portfolio/${siblings.next.slug}`}
-              className="group flex items-center justify-end gap-4 rounded-2xl border border-[var(--fg)]/10 p-5 text-right transition hover:border-[var(--fg)]/30 sm:col-start-2"
+              className="group flex items-center justify-end gap-4 rounded-2xl border border-fg/10 p-5 text-right transition hover:border-fg/30 sm:col-start-2"
             >
               <div className="text-right">
-                <p className="text-2xs uppercase tracking-[0.3em] text-[var(--fg)]/45">
+                <p className="text-2xs uppercase tracking-[0.3em] text-fg/45">
                   التالي
                 </p>
                 <p className="font-medium">{siblings.next.title}</p>
               </div>
-              <ArrowLeft className="h-5 w-5 shrink-0 text-[var(--fg)]/40 transition group-hover:-translate-x-1 group-hover:text-accent" />
+              <ArrowLeft className="h-5 w-5 shrink-0 text-fg/40 transition group-hover:-translate-x-1 group-hover:text-accent" />
             </Link>
           )}
         </div>
@@ -161,12 +161,12 @@ export default async function ProjectDetailPage({
 
       {/* دعوة خفيفة */}
       <section className="container-luxe pb-20">
-        <div className="rounded-3xl border border-[var(--fg)]/10 bg-[var(--bg)]/50 p-10 text-center">
+        <div className="rounded-3xl border border-fg/10 bg-bg/50 p-10 text-center">
           <SectionLabel>هل أعجبتك هذه الأعمال؟</SectionLabel>
           <h2 className="text-2xl font-semibold tracking-wide">
             أحرّك أفكارك بالصورة
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-[var(--fg)]/60">
+          <p className="mx-auto mt-3 max-w-xl text-fg/60">
             تواصل معي لتحقيق مشروعك الفوتوغرافي القادم.
           </p>
           <Link href="/contact" className="mt-8 inline-block">

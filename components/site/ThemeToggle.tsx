@@ -29,7 +29,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={toggle}
       aria-label={theme === "dark" ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الداكن"}
       className={cn(
-        "inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--fg)]/15 text-[var(--fg)]/70 transition hover:text-accent hover:border-accent/40",
+        "inline-flex h-10 w-10 items-center justify-center rounded-full border border-fg/15 text-fg/70 transition hover:text-accent hover:border-accent/40",
         className
       )}
     >

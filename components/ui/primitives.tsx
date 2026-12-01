@@ -8,11 +8,11 @@ type ButtonSize = "sm" | "md" | "lg";
 
 const buttonStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--fg)] text-[var(--bg)] hover:opacity-90 border border-transparent",
+    "bg-fg text-bg hover:opacity-90 border border-transparent",
   gold: "bg-accent text-ink-950 hover:bg-accent-light border border-transparent",
   outline:
-    "border border-[var(--fg)]/30 text-[var(--fg)] hover:border-[var(--fg)]/70 bg-transparent",
-  ghost: "text-[var(--fg)] hover:bg-[var(--fg)]/5 bg-transparent border border-transparent",
+    "border border-fg/30 text-fg hover:border-fg/70 bg-transparent",
+  ghost: "text-fg hover:bg-fg/5 bg-transparent border border-transparent",
   danger:
     "bg-transparent text-red-600 border border-red-500/40 hover:border-red-500 hover:bg-red-500/5",
 };
@@ -37,7 +37,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] disabled:opacity-50 disabled:pointer-events-none",
+        "inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-50 disabled:pointer-events-none",
         buttonStyles[variant],
         buttonSizes[size],
         className
@@ -95,7 +95,7 @@ export function Label({
 type BadgeTone = "neutral" | "accent" | "green" | "amber" | "red" | "blue";
 
 const badgeTones: Record<BadgeTone, string> = {
-  neutral: "bg-[var(--fg)]/8 text-[var(--fg)]/70 border-[var(--fg)]/15",
+  neutral: "bg-fg/8 text-fg/70 border-fg/15",
   accent: "bg-accent/12 text-accent border-accent/30",
   green: "bg-emerald-500/12 text-emerald-600 border-emerald-500/30 dark:text-emerald-400",
   amber: "bg-amber-500/12 text-amber-600 border-amber-500/30 dark:text-amber-400",
@@ -134,7 +134,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/60",
+        "rounded-2xl border border-fg/10 bg-bg/60",
         className
       )}
       {...props}
@@ -149,7 +149,7 @@ export function Spinner({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--fg)]/20 border-t-accent",
+        "inline-block h-5 w-5 animate-spin rounded-full border-2 border-fg/20 border-t-accent",
         className
       )}
       role="status"
@@ -187,7 +187,7 @@ export function Alert({
   className?: string;
 }) {
   const tones = {
-    neutral: "border-[var(--fg)]/15 text-[var(--fg)]/80",
+    neutral: "border-fg/15 text-fg/80",
     error: "border-red-500/40 text-red-600 dark:text-red-400 bg-red-500/5",
     success:
       "border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5",
@@ -216,10 +216,10 @@ export function EmptyState({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--fg)]/20 px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-fg/20 px-6 py-16 text-center">
       <h3 className="text-lg font-medium tracking-wide">{title}</h3>
       {description && (
-        <p className="mt-2 max-w-md text-sm text-[var(--fg)]/60">
+        <p className="mt-2 max-w-md text-sm text-fg/60">
           {description}
         </p>
       )}

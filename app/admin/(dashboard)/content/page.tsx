@@ -24,7 +24,7 @@ export default async function AdminContentPage() {
     return (
       <div>
         <h1 className="text-3xl font-semibold tracking-wide">محتوى الموقع</h1>
-        <p className="mt-2 text-sm text-[var(--fg)]/55">
+        <p className="mt-2 text-sm text-fg/55">
           لم يتم العثور على بيانات الموقع. تأكد من تشغيل سكربت الإعداد
           (npm run db:setup).
         </p>
@@ -37,13 +37,13 @@ export default async function AdminContentPage() {
       <header>
         <SectionLabel>الإدارة</SectionLabel>
         <h1 className="text-3xl font-semibold tracking-wide">محتوى الموقع</h1>
-        <p className="mt-2 text-sm text-[var(--fg)]/55">
+        <p className="mt-2 text-sm text-fg/55">
           عدّل الهوية، النصوص، التصنيفات، والروابط الاجتماعية — كل التغييرات
           تظهر فورًا على الموقع.
         </p>
       </header>
 
-      <section className="rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/50 p-6 sm:p-8">
+      <section className="rounded-2xl border border-fg/10 bg-bg/50 p-6 sm:p-8">
         <SiteSettingsForm profile={profile} />
       </section>
 

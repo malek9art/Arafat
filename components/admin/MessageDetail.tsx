@@ -57,13 +57,13 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
     <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
       <div className="space-y-6">
         <Card className="p-6">
-          <h2 className="mb-4 text-sm font-medium tracking-wide text-[var(--fg)]/55">
+          <h2 className="mb-4 text-sm font-medium tracking-wide text-fg/55">
             معلومات الاتصال
           </h2>
           <dl className="space-y-4">
             {rows.map((row) => (
               <div key={row.label} className="flex justify-between gap-4">
-                <dt className="shrink-0 text-sm text-[var(--fg)]/50">
+                <dt className="shrink-0 text-sm text-fg/50">
                   {row.label}
                 </dt>
                 <dd className="text-right text-sm font-medium break-all">
@@ -75,7 +75,7 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
         </Card>
 
         <Card className="space-y-4 p-6">
-          <h2 className="text-sm font-medium tracking-wide text-[var(--fg)]/55">
+          <h2 className="text-sm font-medium tracking-wide text-fg/55">
             الحالة
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -89,7 +89,7 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
                   "rounded-full border px-4 py-2 text-sm transition",
                   message.status === s
                     ? "border-accent bg-accent/10 text-accent"
-                    : "border-[var(--fg)]/15 text-[var(--fg)]/65 hover:border-[var(--fg)]/40"
+                    : "border-fg/15 text-fg/65 hover:border-fg/40"
                 )}
               >
                 {statusLabel[s]}
@@ -109,10 +109,10 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
       </div>
 
       <Card className="p-6 sm:p-8">
-        <h2 className="mb-4 text-sm font-medium tracking-wide text-[var(--fg)]/55">
+        <h2 className="mb-4 text-sm font-medium tracking-wide text-fg/55">
           محتوى الرسالة
         </h2>
-        <p className="whitespace-pre-wrap text-lg leading-[2] text-[var(--fg)]/85">
+        <p className="whitespace-pre-wrap text-lg leading-[2] text-fg/85">
           {message.message}
         </p>
       </Card>

@@ -9,7 +9,7 @@ export default function NotFound() {
       <h1 className="mt-6 text-2xl font-medium tracking-wide">
         الصفحة غير موجودة
       </h1>
-      <p className="mt-3 max-w-md text-[var(--fg)]/55">
+      <p className="mt-3 max-w-md text-fg/55">
         الرابط الذي تحاول الوصول إليه غير موجود أو تم نقله. عد إلى الصفحة
         الرئيسية لاستكمال التصفح.
       </p>

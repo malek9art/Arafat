@@ -62,7 +62,7 @@ export function PortfolioGallery({
             "rounded-full border px-5 py-2 text-sm transition",
             !activeCategory
               ? "border-accent bg-accent/10 text-accent"
-              : "border-[var(--fg)]/15 text-[var(--fg)]/65 hover:border-[var(--fg)]/40"
+              : "border-fg/15 text-fg/65 hover:border-fg/40"
           )}
         >
           الكل
@@ -76,7 +76,7 @@ export function PortfolioGallery({
               "rounded-full border px-5 py-2 text-sm transition",
               activeCategory === cat.slug
                 ? "border-accent bg-accent/10 text-accent"
-                : "border-[var(--fg)]/15 text-[var(--fg)]/65 hover:border-[var(--fg)]/40"
+                : "border-fg/15 text-fg/65 hover:border-fg/40"
             )}
           >
             {cat.name}
@@ -90,14 +90,14 @@ export function PortfolioGallery({
         byProject.map((project) => (
           <section key={project.slug}>
             <div className="mb-8 flex items-center gap-4">
-              <span className="h-px flex-1 bg-[var(--fg)]/10" />
+              <span className="h-px flex-1 bg-fg/10" />
               <h2 className="text-xl font-medium tracking-wide sm:text-2xl">
                 {project.title}
               </h2>
               {project.category && (
-                <span className="text-sm text-[var(--fg)]/45">{project.category}</span>
+                <span className="text-sm text-fg/45">{project.category}</span>
               )}
-              <span className="h-px flex-1 bg-[var(--fg)]/10" />
+              <span className="h-px flex-1 bg-fg/10" />
             </div>
             <MasonryGallery images={project.images} />
           </section>

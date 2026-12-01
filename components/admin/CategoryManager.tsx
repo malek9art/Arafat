@@ -77,7 +77,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       )}
 
       {/* إضافة تصنيف جديد */}
-      <form onSubmit={handleCreate} className="rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/40 p-5">
+      <form onSubmit={handleCreate} className="rounded-2xl border border-fg/10 bg-bg/40 p-5">
         <h4 className="mb-4 text-sm font-medium tracking-wide">تصنيف جديد</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -110,7 +110,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
 
       {/* قائمة التصنيفات */}
       {categories.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[var(--fg)]/15 p-8 text-center text-sm text-[var(--fg)]/45">
+        <p className="rounded-2xl border border-dashed border-fg/15 p-8 text-center text-sm text-fg/45">
           لا توجد تصنيفات بعد.
         </p>
       ) : (
@@ -118,7 +118,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
           {categories.map((cat) => (
             <li
               key={cat.id}
-              className="rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/40 p-5"
+              className="rounded-2xl border border-fg/10 bg-bg/40 p-5"
             >
               {expandedId === cat.id ? (
                 <CategoryEditForm
@@ -132,20 +132,20 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <p className="font-medium">{cat.name}</p>
-                    <p className="text-xs text-[var(--fg)]/45">/{cat.slug}</p>
+                    <p className="text-xs text-fg/45">/{cat.slug}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setExpandedId(cat.id)}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)]/55 transition hover:bg-[var(--fg)]/5 hover:text-accent"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-fg/55 transition hover:bg-fg/5 hover:text-accent"
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(cat)}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)]/55 transition hover:bg-red-500/10 hover:text-red-600"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-fg/55 transition hover:bg-red-500/10 hover:text-red-600"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -219,7 +219,7 @@ function CategoryEditForm({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--fg)]/15 px-4 py-2 text-sm text-[var(--fg)]/70"
+          className="inline-flex items-center gap-1.5 rounded-full border border-fg/15 px-4 py-2 text-sm text-fg/70"
         >
           <X className="h-4 w-4" />
           إلغاء
