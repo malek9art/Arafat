@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #faf7f2;
+  --fg: #0f0f0f;
+  --muted: #57534e;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-feature-settings: "kern", "liga";
+}
+
+.dark body {
+  --bg: #0a0a0a;
+  --fg: #faf7f2;
+}
+
+/* الكتابة العربية الصحيحة */
+* {
+  -webkit-text-orientation: none;
+  text-orientation: mixed;
+}
+
+::selection {
+  background-color: rgba(176, 141, 87, 0.25);
+}
+
+/* خط ثمانية يمكّن المحاذاة الجميلة للعربية */
+.arabic {
+  font-family: "Thmanyah", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Scrollbar نهائي */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(87, 83, 78, 0.35);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(87, 83, 78, 0.6);
+  background-clip: padding-box;
+}
+
+/* Masonry عمود ثابت */
+.masonry {
+  column-count: 1;
+  column-gap: 1.5rem;
+}
+@media (min-width: 640px) {
+  .masonry {
+    column-count: 2;
+  }
+}
+@media (min-width: 1024px) {
+  .masonry {
+    column-count: 3;
+  }
+}
+
+.masonry > * {
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+}
+
+/* مدخلات موحّدة */
+@layer components {
+  .input-base {
+    @apply w-full rounded-md border border-stone-500/30 bg-transparent px-4 py-3 text-base text-[var(--fg)] outline-none transition placeholder:text-stone-500/60 focus:border-accent focus:ring-1 focus:ring-accent/40;
+  }
+  .label-base {
+    @apply mb-1.5 block text-sm font-medium tracking-wide text-[var(--fg)]/80;
+  }
+  .container-luxe {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .container-wide {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  .hairline {
+    @apply border-[var(--fg)]/10;
+  }
+}
+
+/* تمويج خفيف للخلفية */
+.grain {
+  background-image: radial-gradient(
+    rgba(87, 83, 78, 0.06) 1px,
+    transparent 1px
+  );
+  background-size: 4px 4px;
+}
