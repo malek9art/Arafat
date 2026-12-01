@@ -21,10 +21,10 @@ export function MasonryGallery({
   if (images.length === 0) {
     return (
       <div className="masonry">
-        <div className="rounded-2xl border border-dashed border-[var(--fg)]/20 px-6 py-16 text-center">
+        <div className="rounded-2xl border border-dashed border-fg/20 px-6 py-16 text-center">
           <p className="text-lg font-medium">{emptyTitle}</p>
           {emptyDescription && (
-            <p className="mt-2 text-sm text-[var(--fg)]/55">{emptyDescription}</p>
+            <p className="mt-2 text-sm text-fg/55">{emptyDescription}</p>
           )}
         </div>
       </div>
@@ -41,7 +41,7 @@ export function MasonryGallery({
             key={img.id}
             type="button"
             onClick={() => setLightboxIndex(i)}
-            className="group relative block w-full overflow-hidden rounded-xl border border-[var(--fg)]/10 bg-[var(--fg)]/5 text-left transition duration-500 hover:border-[var(--fg)]/25"
+            className="group relative block w-full overflow-hidden rounded-xl border border-fg/10 bg-fg/5 text-left transition duration-500 hover:border-fg/25"
             aria-label={`عرض ${img.title || "الصورة"}`}
           >
             <img
@@ -54,7 +54,7 @@ export function MasonryGallery({
               style={{ aspectRatio: aspectRatio(img.width, img.height) }}
               className={cn(
                 "w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]",
-                "bg-[var(--fg)]/10"
+                "bg-fg/10"
               )}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/10 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90" />

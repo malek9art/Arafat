@@ -9,6 +9,10 @@ const config = {
   theme: {
     extend: {
       colors: {
+        // قيم CSS variables كمتغيرات ألوان حقيقية تدعم معدّلات التعتيم (<alpha-value>)
+        // حتى يعمل النمط text-fg/80 و border-fg/10 و bg-bg/50 بسلاسة في الوضعين الفاتح والداكن.
+        fg: "rgb(var(--fg-rgb) / <alpha-value>)",
+        bg: "rgb(var(--bg-rgb) / <alpha-value>)",
         // درجات الأسود الفحمي والأبيض الدافئ والرمادي المحايد
         ink: {
           DEFAULT: "#0f0f0f",

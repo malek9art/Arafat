@@ -95,7 +95,7 @@ export function ProjectForm({ project, categories }: ProjectFormProps) {
             }}
             placeholder="يُولّد تلقائيًا من العنوان"
           />
-          <p className="mt-1.5 text-xs text-[var(--fg)]/45">
+          <p className="mt-1.5 text-xs text-fg/45">
             سيظهر المشروع على: /portfolio/{slug || "…"}
           </p>
         </div>
@@ -147,7 +147,7 @@ export function ProjectForm({ project, categories }: ProjectFormProps) {
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value)}
           />
-          <p className="mt-1.5 text-xs text-[var(--fg)]/45">
+          <p className="mt-1.5 text-xs text-fg/45">
             أصغر الرقم = يظهر أولًا
           </p>
         </div>
@@ -184,7 +184,7 @@ export function ProjectForm({ project, categories }: ProjectFormProps) {
         <button
           type="button"
           onClick={() => router.back()}
-          className="rounded-full px-5 py-3 text-sm text-[var(--fg)]/55 transition hover:text-[var(--fg)]"
+          className="rounded-full px-5 py-3 text-sm text-fg/55 transition hover:text-fg"
         >
           إلغاء
         </button>

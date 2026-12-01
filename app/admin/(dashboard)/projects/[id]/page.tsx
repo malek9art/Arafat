@@ -43,7 +43,7 @@ export default async function EditProjectPage({
       <header>
         <Link
           href="/admin/projects"
-          className="mb-6 inline-flex items-center gap-1.5 text-sm text-[var(--fg)]/55 transition hover:text-accent"
+          className="mb-6 inline-flex items-center gap-1.5 text-sm text-fg/55 transition hover:text-accent"
         >
           <ArrowRight className="h-4 w-4" />
           رجوع إلى المشاريع
@@ -67,7 +67,7 @@ export default async function EditProjectPage({
 
       <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
         {/* تفاصيل المشروع */}
-        <div className="rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/50 p-6 sm:p-8">
+        <div className="rounded-2xl border border-fg/10 bg-bg/50 p-6 sm:p-8">
           <h2 className="mb-6 text-lg font-medium tracking-wide">
             بيانات المشروع
           </h2>
@@ -90,7 +90,7 @@ export default async function EditProjectPage({
         <div className="space-y-6">
           <div>
             <h2 className="text-lg font-medium tracking-wide">معرض الصور</h2>
-            <p className="mt-1 text-sm text-[var(--fg)]/55">
+            <p className="mt-1 text-sm text-fg/55">
               ارفع الصور، رتبها بالسحب، وحدد صورة الغلاف.
             </p>
           </div>
@@ -105,7 +105,7 @@ export default async function EditProjectPage({
 
       <div className="flex justify-start">
         <Link href="/admin/projects">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--fg)]/15 px-5 py-2.5 text-sm text-[var(--fg)]/70 transition hover:text-accent">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/70 transition hover:text-accent">
             <ArrowLeft className="h-4 w-4" />
             كل المشاريع
           </span>

@@ -31,7 +31,7 @@ export default async function AboutPage() {
       <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         {/* الصورة الشخصية */}
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-3xl border border-[var(--fg)]/10 bg-[var(--fg)]/5">
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-3xl border border-fg/10 bg-fg/5">
             <img
               src={portrait}
               alt={profile?.full_name ?? "عرفات المقرعي"}
@@ -39,7 +39,7 @@ export default async function AboutPage() {
             />
           </div>
           {profile?.tagline && (
-            <p className="mt-6 text-center text-base leading-relaxed text-[var(--fg)]/65">
+            <p className="mt-6 text-center text-base leading-relaxed text-fg/65">
               {profile.tagline}
             </p>
           )}
@@ -50,7 +50,7 @@ export default async function AboutPage() {
           {/* النص التعريفي */}
           <section>
             {profile?.bio ? (
-              <p className="text-lg leading-[2] text-[var(--fg)]/80">
+              <p className="text-lg leading-[2] text-fg/80">
                 {profile.bio}
               </p>
             ) : (
@@ -64,14 +64,14 @@ export default async function AboutPage() {
           {/* الفلسفة والأسلوب */}
           <section>
             <SectionLabel>الفلسفة والأسلوب</SectionLabel>
-            <div className="relative rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/50 p-8">
+            <div className="relative rounded-2xl border border-fg/10 bg-bg/50 p-8">
               <Quote className="absolute right-6 top-6 h-10 w-10 text-accent/20" />
               {profile?.philosophy ? (
-                <p className="text-lg leading-[2] text-[var(--fg)]/75">
+                <p className="text-lg leading-[2] text-fg/75">
                   {profile.philosophy}
                 </p>
               ) : (
-                <p className="text-[var(--fg)]/50">
+                <p className="text-fg/50">
                   ستظهر فلسفتك وأسلوبك في التصوير هنا بمجرد إضافتهما من لوحة التحكم.
                 </p>
               )}
@@ -101,7 +101,7 @@ export default async function AboutPage() {
                 {profile!.experience.map((exp) => (
                   <li
                     key={exp}
-                    className="flex items-start gap-3 text-[var(--fg)]/75"
+                    className="flex items-start gap-3 text-fg/75"
                   >
                     <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-accent" />
                     <span className="leading-relaxed">{exp}</span>
@@ -120,7 +120,7 @@ export default async function AboutPage() {
                   href={profile.whatsapp_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full border border-[var(--fg)]/15 px-5 py-2.5 text-sm text-[var(--fg)]/75 transition hover:border-accent/50 hover:text-accent"
+                  className="rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/75 transition hover:border-accent/50 hover:text-accent"
                 >
                   واتساب
                 </a>
@@ -128,7 +128,7 @@ export default async function AboutPage() {
               {profile?.contact_email && (
                 <a
                   href={`mailto:${profile.contact_email}`}
-                  className="rounded-full border border-[var(--fg)]/15 px-5 py-2.5 text-sm text-[var(--fg)]/75 transition hover:border-accent/50 hover:text-accent"
+                  className="rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/75 transition hover:border-accent/50 hover:text-accent"
                 >
                   {profile.contact_email}
                 </a>
@@ -136,7 +136,7 @@ export default async function AboutPage() {
               {profile?.contact_phone && (
                 <a
                   href={`tel:${profile.contact_phone}`}
-                  className="rounded-full border border-[var(--fg)]/15 px-5 py-2.5 text-sm text-[var(--fg)]/75 transition hover:border-accent/50 hover:text-accent"
+                  className="rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/75 transition hover:border-accent/50 hover:text-accent"
                 >
                   {profile.contact_phone}
                 </a>

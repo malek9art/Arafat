@@ -63,7 +63,7 @@ export function SocialLinksManager({ links }: { links: SocialLink[] }) {
 
       <form
         onSubmit={handleCreate}
-        className="rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/40 p-5"
+        className="rounded-2xl border border-fg/10 bg-bg/40 p-5"
       >
         <h4 className="mb-4 text-sm font-medium tracking-wide">رابط جديد</h4>
         <div className="grid gap-4 sm:grid-cols-[1fr_1.6fr]">
@@ -96,7 +96,7 @@ export function SocialLinksManager({ links }: { links: SocialLink[] }) {
       </form>
 
       {links.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[var(--fg)]/15 p-8 text-center text-sm text-[var(--fg)]/45">
+        <p className="rounded-2xl border border-dashed border-fg/15 p-8 text-center text-sm text-fg/45">
           لا توجد روابط تواصل اجتماعي بعد.
         </p>
       ) : (
@@ -104,7 +104,7 @@ export function SocialLinksManager({ links }: { links: SocialLink[] }) {
           {links.map((link) => (
             <li
               key={link.id}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/40 p-5"
+              className="flex items-center justify-between gap-4 rounded-2xl border border-fg/10 bg-bg/40 p-5"
             >
               {editingId === link.id ? (
                 <form
@@ -130,7 +130,7 @@ export function SocialLinksManager({ links }: { links: SocialLink[] }) {
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--fg)]/15 text-[var(--fg)]/60"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-fg/15 text-fg/60"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -147,7 +147,7 @@ export function SocialLinksManager({ links }: { links: SocialLink[] }) {
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block truncate text-xs text-[var(--fg)]/45"
+                      className="block truncate text-xs text-fg/45"
                     >
                       {link.url}
                     </a>
@@ -156,14 +156,14 @@ export function SocialLinksManager({ links }: { links: SocialLink[] }) {
                     <button
                       type="button"
                       onClick={() => setEditingId(link.id)}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)]/55 transition hover:bg-[var(--fg)]/5 hover:text-accent"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-fg/55 transition hover:bg-fg/5 hover:text-accent"
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(link)}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)]/55 transition hover:bg-red-500/10 hover:text-red-600"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-fg/55 transition hover:bg-red-500/10 hover:text-red-600"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

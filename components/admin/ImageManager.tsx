@@ -158,7 +158,7 @@ export function ImageManager({
           "flex cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-10 text-center transition",
           uploading
             ? "border-accent/40 bg-accent/5"
-            : "border-[var(--fg)]/20 hover:border-accent/40 hover:bg-[var(--fg)]/[0.02]"
+            : "border-fg/20 hover:border-accent/40 hover:bg-fg/[0.02]"
         )}
       >
         <input
@@ -175,7 +175,7 @@ export function ImageManager({
         {uploading ? (
           <>
             <Loader2 className="h-8 w-8 animate-spin text-accent" />
-            <p className="text-sm text-[var(--fg)]/70">جارٍ رفع وتحسين الصور...</p>
+            <p className="text-sm text-fg/70">جارٍ رفع وتحسين الصور...</p>
           </>
         ) : (
           <>
@@ -184,7 +184,7 @@ export function ImageManager({
             </span>
             <div>
               <p className="font-medium">اسحب الصور هنا أو انقر للاختيار</p>
-              <p className="mt-1 text-xs text-[var(--fg)]/45">
+              <p className="mt-1 text-xs text-fg/45">
                 رفع متعدد، بحجم أقصى 12 ميجابايت للصورة. يتم تحسين الصور تلقائيًا.
               </p>
             </div>
@@ -202,7 +202,7 @@ export function ImageManager({
           />
           <div>
             <p className="text-sm font-medium">صورة الغلاف الحالية</p>
-            <p className="text-xs text-[var(--fg)]/50">
+            <p className="text-xs text-fg/50">
               تُستخدم في بطاقة المشروع والمعاينة.
             </p>
           </div>
@@ -211,9 +211,9 @@ export function ImageManager({
 
       {/* شبكة الصور */}
       {items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--fg)]/15 p-12 text-center">
-          <ImageIcon className="mx-auto mb-3 h-8 w-8 text-[var(--fg)]/30" />
-          <p className="text-sm text-[var(--fg)]/50">لا توجد صور في هذا المشروع بعد</p>
+        <div className="rounded-2xl border border-dashed border-fg/15 p-12 text-center">
+          <ImageIcon className="mx-auto mb-3 h-8 w-8 text-fg/30" />
+          <p className="text-sm text-fg/50">لا توجد صور في هذا المشروع بعد</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -225,10 +225,10 @@ export function ImageManager({
               onDragOver={onDragOver}
               onDrop={(e) => onDropReorder(e, index)}
               className={cn(
-                "group relative overflow-hidden rounded-xl border bg-[var(--fg)]/5 transition",
+                "group relative overflow-hidden rounded-xl border bg-fg/5 transition",
                 dragIndex === index
                   ? "border-accent opacity-50"
-                  : "border-[var(--fg)]/12 hover:border-[var(--fg)]/25"
+                  : "border-fg/12 hover:border-fg/25"
               )}
             >
               <button
@@ -341,7 +341,7 @@ function EditImageDialog({
       <form
         onSubmit={onSave}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)] p-6 shadow-2xl"
+        className="w-full max-w-lg rounded-2xl border border-fg/10 bg-bg p-6 shadow-2xl"
       >
         <div className="mb-5 flex items-center justify-between">
           <h3 className="text-lg font-medium">تعديل بيانات الصورة</h3>
@@ -349,7 +349,7 @@ function EditImageDialog({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--fg)]/50 transition hover:bg-[var(--fg)]/5"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-fg/50 transition hover:bg-fg/5"
           >
             <X className="h-4 w-4" />
           </button>
@@ -361,7 +361,7 @@ function EditImageDialog({
             alt=""
             className="h-20 w-20 rounded-lg object-cover"
           />
-          <p className="text-xs text-[var(--fg)]/45">
+          <p className="text-xs text-fg/45">
             {image.original_name ?? image.storage_path}
           </p>
         </div>

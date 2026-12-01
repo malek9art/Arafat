@@ -39,7 +39,7 @@ export function DeleteProjectButton({
       onClick={handleDelete}
       disabled={pending}
       aria-label="حذف المشروع"
-      className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)]/55 transition hover:bg-red-500/10 hover:text-red-600 disabled:opacity-40"
+      className="flex h-8 w-8 items-center justify-center rounded-lg text-fg/55 transition hover:bg-red-500/10 hover:text-red-600 disabled:opacity-40"
     >
       <Trash2 className="h-4 w-4" />
     </button>

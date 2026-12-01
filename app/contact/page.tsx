@@ -41,7 +41,7 @@ export default async function ContactPage() {
         <h1 className="text-4xl font-semibold tracking-wide sm:text-5xl">
           لبدء جلسة تصويرك
         </h1>
-        <p className="mt-5 leading-relaxed text-[var(--fg)]/65">
+        <p className="mt-5 leading-relaxed text-fg/65">
           أخبرني عن فكرتك، نوع الجلسة، والجدول الزمني الذي تفضله، وسأقوم
           بالرد عليك في أقرب وقت. جميع الرسائل تُحفظ ويمكن إدارتها من لوحة
           التحكم.
@@ -51,8 +51,8 @@ export default async function ContactPage() {
       <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         {/* بيانات التواصل */}
         <aside className="space-y-6">
-          <div className="rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/50 p-8">
-            <h2 className="mb-6 text-sm font-medium tracking-wide text-[var(--fg)]/60">
+          <div className="rounded-2xl border border-fg/10 bg-bg/50 p-8">
+            <h2 className="mb-6 text-sm font-medium tracking-wide text-fg/60">
               بيانات التواصل
             </h2>
             <ul className="space-y-5">
@@ -69,10 +69,10 @@ export default async function ContactPage() {
                         <item.icon className="h-5 w-5" />
                       </span>
                       <span>
-                        <span className="block text-2xs uppercase tracking-[0.3em] text-[var(--fg)]/45">
+                        <span className="block text-2xs uppercase tracking-[0.3em] text-fg/45">
                           {item.label}
                         </span>
-                        <span className="mt-1 block font-medium text-[var(--fg)]/85">
+                        <span className="mt-1 block font-medium text-fg/85">
                           {item.value}
                         </span>
                       </span>
@@ -83,10 +83,10 @@ export default async function ContactPage() {
                         <item.icon className="h-5 w-5" />
                       </span>
                       <span>
-                        <span className="block text-2xs uppercase tracking-[0.3em] text-[var(--fg)]/45">
+                        <span className="block text-2xs uppercase tracking-[0.3em] text-fg/45">
                           {item.label}
                         </span>
-                        <span className="mt-1 block font-medium text-[var(--fg)]/85">
+                        <span className="mt-1 block font-medium text-fg/85">
                           {item.value}
                         </span>
                       </span>
@@ -115,7 +115,7 @@ export default async function ContactPage() {
             </a>
           )}
 
-          <div className="flex items-center gap-2 rounded-2xl border border-dashed border-[var(--fg)]/15 p-5 text-sm text-[var(--fg)]/50">
+          <div className="flex items-center gap-2 rounded-2xl border border-dashed border-fg/15 p-5 text-sm text-fg/50">
             <MapPin className="h-4 w-4 text-accent" />
             يمكننا الترتيب لجلسات التصوير حسب موقعك والمواعيد المتاحة.
           </div>

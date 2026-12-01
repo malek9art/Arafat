@@ -149,7 +149,7 @@ export function ContactForm({ profileEmail }: { profileEmail?: string | null }) 
               </>
             )}
           </Button>
-          <span className="text-xs text-[var(--fg)]/45">
+          <span className="text-xs text-fg/45">
             شرط الخصوصية: بياناتك تبقى سرية وتُستخدم للتواصل فقط.
           </span>
         </div>

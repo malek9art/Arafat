@@ -18,7 +18,7 @@ export default async function AdminMessagesPage() {
       <header>
         <SectionLabel>الإدارة</SectionLabel>
         <h1 className="text-3xl font-semibold tracking-wide">الرسائل</h1>
-        <p className="mt-2 text-sm text-[var(--fg)]/55">
+        <p className="mt-2 text-sm text-fg/55">
           رسائل العملاء الواردة من نموذج التواصل — اقرأها وغيّر حالتها.
         </p>
       </header>

@@ -43,7 +43,7 @@ export function AdminNav() {
               "flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition",
               active
                 ? "bg-accent/10 font-medium text-accent"
-                : "text-[var(--fg)]/65 hover:bg-[var(--fg)]/5 hover:text-[var(--fg)]"
+                : "text-fg/65 hover:bg-fg/5 hover:text-fg"
             )}
           >
             <item.icon className="h-4 w-4" />
@@ -57,7 +57,7 @@ export function AdminNav() {
   return (
     <>
       <aside className="hidden w-56 shrink-0 lg:block">
-        <p className="mb-4 px-4 text-2xs uppercase tracking-[0.3em] text-[var(--fg)]/40">
+        <p className="mb-4 px-4 text-2xs uppercase tracking-[0.3em] text-fg/40">
           الإدارة
         </p>
         {content}
@@ -82,7 +82,7 @@ export function AdminNav() {
           onClick={() => setOpen(false)}
         >
           <div
-            className="absolute inset-y-0 right-0 w-64 max-w-[80vw] border-l border-[var(--fg)]/10 bg-[var(--bg)] p-6 animate-fade-in"
+            className="absolute inset-y-0 right-0 w-64 max-w-[80vw] border-l border-fg/10 bg-bg p-6 animate-fade-in"
             onClick={(e) => e.stopPropagation()}
           >
             {content}

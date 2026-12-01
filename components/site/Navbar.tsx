@@ -24,7 +24,7 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--fg)]/10 bg-[var(--bg)]/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-fg/10 bg-bg/80 backdrop-blur-xl">
       <nav className="container-luxe flex h-16 items-center justify-between gap-4 md:h-20">
         <Link
           href="/"
@@ -50,8 +50,8 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
                 className={cn(
                   "relative rounded-full px-5 py-2 text-sm tracking-wide transition-colors",
                   active
-                    ? "text-[var(--fg)]"
-                    : "text-[var(--fg)]/60 hover:text-[var(--fg)]"
+                    ? "text-fg"
+                    : "text-fg/60 hover:text-fg"
                 )}
               >
                 {link.label}
@@ -79,7 +79,7 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
             onClick={() => setOpen((v) => !v)}
             aria-label="فتح القائمة"
             aria-expanded={open}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--fg)]/15 text-[var(--fg)]/70 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-fg/15 text-fg/70 md:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -87,13 +87,13 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
       </nav>
 
       {open && (
-        <div className="border-t border-[var(--fg)]/10 md:hidden">
+        <div className="border-t border-fg/10 md:hidden">
           <div className="container-luxe flex flex-col gap-1 py-4">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-lg px-4 py-3 text-base text-[var(--fg)]/80 transition hover:bg-[var(--fg)]/5 hover:text-[var(--fg)]"
+                className="rounded-lg px-4 py-3 text-base text-fg/80 transition hover:bg-fg/5 hover:text-fg"
               >
                 {link.label}
               </Link>

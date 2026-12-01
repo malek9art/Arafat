@@ -16,7 +16,7 @@ export function LogoutButton() {
         setPending(true);
         await logoutAction();
       }}
-      className="inline-flex items-center gap-2 rounded-full border border-[var(--fg)]/15 px-4 py-2 text-sm text-[var(--fg)]/70 transition hover:border-red-500/40 hover:text-red-600 disabled:opacity-50"
+      className="inline-flex items-center gap-2 rounded-full border border-fg/15 px-4 py-2 text-sm text-fg/70 transition hover:border-red-500/40 hover:text-red-600 disabled:opacity-50"
     >
       <LogOut className="h-4 w-4" />
       تسجيل الخروج

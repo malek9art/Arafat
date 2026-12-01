@@ -96,7 +96,7 @@ export function MessageList({
                 "rounded-full border px-4 py-1.5 text-sm transition",
                 filter === f.key
                   ? "border-accent bg-accent/10 text-accent"
-                  : "border-[var(--fg)]/15 text-[var(--fg)]/65 hover:border-[var(--fg)]/40"
+                  : "border-fg/15 text-fg/65 hover:border-fg/40"
               )}
             >
               {f.label} ({f.count})
@@ -123,7 +123,7 @@ export function MessageList({
           {filtered.map((msg) => (
             <li
               key={msg.id}
-              className="rounded-2xl border border-[var(--fg)]/10 bg-[var(--bg)]/50 p-5 transition hover:border-[var(--fg)]/20"
+              className="rounded-2xl border border-fg/10 bg-bg/50 p-5 transition hover:border-fg/20"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -138,7 +138,7 @@ export function MessageList({
                       {statusLabel[msg.status]}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-[var(--fg)]/45">
+                  <p className="mt-1 text-xs text-fg/45">
                     {msg.email}
                     {msg.phone ? ` · ${msg.phone}` : ""}
                     {msg.service_type ? ` · ${msg.service_type}` : ""}
@@ -149,19 +149,19 @@ export function MessageList({
                     type="button"
                     onClick={() => handleDelete(msg.id)}
                     aria-label="حذف الرسالة"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--fg)]/55 transition hover:bg-red-500/10 hover:text-red-600"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-fg/55 transition hover:bg-red-500/10 hover:text-red-600"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[var(--fg)]/70">
+              <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-fg/70">
                 {msg.message}
               </p>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-2xs text-[var(--fg)]/40">
+                <span className="text-2xs text-fg/40">
                   {new Date(msg.created_at).toLocaleString("ar-SA")}
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -174,7 +174,7 @@ export function MessageList({
                         "rounded-full border px-3 py-1 text-2xs transition",
                         msg.status === s
                           ? "border-accent bg-accent/10 text-accent"
-                          : "border-[var(--fg)]/15 text-[var(--fg)]/55 hover:border-[var(--fg)]/35"
+                          : "border-fg/15 text-fg/55 hover:border-fg/35"
                       )}
                     >
                       {statusLabel[s]}
@@ -182,7 +182,7 @@ export function MessageList({
                   ))}
                   <Link
                     href={`/admin/messages/${msg.id}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-[var(--fg)]/5 px-3 py-1 text-2xs text-[var(--fg)]/70 transition hover:text-accent"
+                    className="inline-flex items-center gap-1 rounded-full bg-fg/5 px-3 py-1 text-2xs text-fg/70 transition hover:text-accent"
                   >
                     <Inbox className="h-3.5 w-3.5" />
                     تفاصيل

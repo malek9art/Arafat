@@ -49,7 +49,7 @@ export default async function AdminDashboard() {
     <div className="space-y-10">
       <header>
         <h1 className="text-3xl font-semibold tracking-wide">لوحة المعلومات</h1>
-        <p className="mt-2 text-sm text-[var(--fg)]/55">
+        <p className="mt-2 text-sm text-fg/55">
           ملخص سريع لحالة الموقع والمحتوى.
         </p>
       </header>
@@ -63,13 +63,13 @@ export default async function AdminDashboard() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent/25 text-accent transition group-hover:bg-accent group-hover:text-ink-950">
                   <card.icon className="h-5 w-5" />
                 </span>
-                <ArrowUpRight className="h-4 w-4 text-[var(--fg)]/30 transition group-hover:text-accent" />
+                <ArrowUpRight className="h-4 w-4 text-fg/30 transition group-hover:text-accent" />
               </div>
               <p className="mt-5 text-4xl font-semibold tracking-tight">
                 {card.value}
               </p>
               <p className="mt-1 text-sm font-medium">{card.label}</p>
-              <p className="mt-1 text-xs text-[var(--fg)]/45">{card.hint}</p>
+              <p className="mt-1 text-xs text-fg/45">{card.hint}</p>
             </Card>
           </Link>
         ))}
@@ -82,15 +82,15 @@ export default async function AdminDashboard() {
             <FileEdit className="h-4 w-4 text-accent" />
             أحدث التعديلات
           </h2>
-          <span className="text-xs text-[var(--fg)]/45">أحدث 6 تغييرات</span>
+          <span className="text-xs text-fg/45">أحدث 6 تغييرات</span>
         </div>
 
         {activity.length === 0 ? (
-          <p className="py-8 text-center text-sm text-[var(--fg)]/45">
+          <p className="py-8 text-center text-sm text-fg/45">
             لا توجد تعديلات حديثة بعد.
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--fg)]/8">
+          <ul className="divide-y divide-fg/8">
             {activity.map((item) => (
               <li
                 key={`${item.kind}-${item.id}`}
@@ -112,7 +112,7 @@ export default async function AdminDashboard() {
                   </span>
                   <div>
                     <p className="text-sm font-medium">{item.title}</p>
-                    <p className="text-xs text-[var(--fg)]/45">
+                    <p className="text-xs text-fg/45">
                       {formatDateTime(item.updated_at)}
                     </p>
                   </div>

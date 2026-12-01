@@ -135,7 +135,7 @@ export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
               className="h-24 w-24 rounded-2xl object-cover"
             />
           ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-[var(--fg)]/20 text-2xs text-[var(--fg)]/40">
+            <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-fg/20 text-2xs text-fg/40">
               لا توجد صورة
             </div>
           )}
@@ -147,7 +147,7 @@ export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
               onChange={handlePortrait}
               className="hidden"
             />
-            <span className="inline-flex rounded-full border border-[var(--fg)]/15 px-5 py-2.5 text-sm text-[var(--fg)]/70 transition hover:border-accent/40 hover:text-accent">
+            <span className="inline-flex rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/70 transition hover:border-accent/40 hover:text-accent">
               {portraitLoading ? "جارٍ الرفع..." : "تغيير الصورة"}
             </span>
           </label>
@@ -283,7 +283,7 @@ export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
               defaultValue={profile.hero_images.join("\n")}
               placeholder="مسارات صور Storage (مثل project-id/xxx.jpg) — يمكن إضافتها من إدارة الصور"
             />
-            <p className="mt-1.5 text-xs text-[var(--fg)]/45">
+            <p className="mt-1.5 text-xs text-fg/45">
               اترك فارغًا لبطل كتابي أنيق عند عدم رفع صور.
             </p>
           </div>

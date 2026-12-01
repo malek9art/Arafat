@@ -77,7 +77,7 @@ export default async function HomePage() {
 
       {/* التصنيفات */}
       {categories.length > 0 && (
-        <section className="border-y border-[var(--fg)]/10 bg-[var(--bg)]/40">
+        <section className="border-y border-fg/10 bg-bg/40">
           <div className="container-luxe py-16">
             <SectionLabel>تصنيفات الأعمال</SectionLabel>
             <div className="flex flex-wrap gap-3">
@@ -107,7 +107,7 @@ export default async function HomePage() {
             <p className="mt-2 text-base text-accent">
               {profile?.professional_title ?? "مصور فوتوغرافي"}
             </p>
-            <p className="mt-6 max-w-xl leading-relaxed text-[var(--fg)]/70">
+            <p className="mt-6 max-w-xl leading-relaxed text-fg/70">
               {profile?.intro_home ||
                 "أعمل في عالم التصوير الفوتوغرافي بوصفه فنًا يروي القصص عبر الضوء، مع التركيز على البساطة والتفاصيل التي تترك أثرًا. كل صورة هي محاولة لحفظ لحظة استثنائية كما لو كانت خاصة بك وحدك."}
             </p>
@@ -119,7 +119,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="relative">
-            <div className="aspect-[4/5] w-full overflow-hidden rounded-3xl border border-[var(--fg)]/10 bg-[var(--fg)]/5">
+            <div className="aspect-[4/5] w-full overflow-hidden rounded-3xl border border-fg/10 bg-fg/5">
               {profile?.portrait_path ? (
                 <img
                   src={portraitUrl(profile.portrait_path)}

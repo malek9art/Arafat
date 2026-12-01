@@ -29,7 +29,7 @@ export default async function PortfolioPage({
         <h1 className="text-4xl font-semibold tracking-wide sm:text-5xl">
           معرض الأعمال
         </h1>
-        <p className="mt-4 max-w-2xl leading-relaxed text-[var(--fg)]/60">
+        <p className="mt-4 max-w-2xl leading-relaxed text-fg/60">
           مجموعة منتقاة من الصور والمشاريع الفوتوغرافية. اضغط على أي صورة
           لعرضها بجودة عالية والتنقل بينها.
         </p>

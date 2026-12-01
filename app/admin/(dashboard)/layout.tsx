@@ -14,9 +14,9 @@ export default async function AdminLayout({
   const profile = await requireAdmin();
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
+    <div className="min-h-screen bg-bg">
       {/* الشريط العلوي */}
-      <header className="sticky top-0 z-40 border-b border-[var(--fg)]/10 bg-[var(--bg)]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-fg/10 bg-bg/85 backdrop-blur-xl">
         <div className="container-wide flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-full border border-accent/40 text-accent">
@@ -26,14 +26,14 @@ export default async function AdminLayout({
               <p className="text-sm font-semibold tracking-wide">
                 {profile.full_name}
               </p>
-              <p className="text-2xs text-[var(--fg)]/45">لوحة التحكم</p>
+              <p className="text-2xs text-fg/45">لوحة التحكم</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="rounded-full border border-[var(--fg)]/15 px-4 py-2 text-sm text-[var(--fg)]/70 transition hover:text-accent hover:border-accent/40"
+              className="rounded-full border border-fg/15 px-4 py-2 text-sm text-fg/70 transition hover:text-accent hover:border-accent/40"
             >
               عرض الموقع
             </Link>
