@@ -58,9 +58,8 @@ export function Lightbox({
     } catch {
       /* يُلغى المستخدم */
     }
-    const url = window.location.href;
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(window.location.href);
       setShareState("copied");
       setTimeout(() => setShareState("idle"), 2000);
     } catch {
@@ -72,7 +71,7 @@ export function Lightbox({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink-950/95 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink-950/95 backdrop-blur-md animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label="عرض الصورة"
@@ -82,7 +81,7 @@ export function Lightbox({
         type="button"
         onClick={onClose}
         aria-label="إغلاق"
-        className="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:bg-white/10"
+        className="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white/70 transition hover:bg-white/10 hover:text-white"
       >
         <X className="h-5 w-5" />
       </button>
@@ -95,7 +94,7 @@ export function Lightbox({
             onNavigate(index - 1);
           }}
           aria-label="الصورة السابقة"
-          className="absolute left-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:bg-white/10 sm:left-6"
+          className="absolute left-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white/70 transition hover:bg-white/10 hover:text-white sm:left-6"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -108,7 +107,7 @@ export function Lightbox({
             onNavigate(index + 1);
           }}
           aria-label="الصورة التالية"
-          className="absolute right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:bg-white/10 sm:right-6"
+          className="absolute right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white/70 transition hover:bg-white/10 hover:text-white sm:right-6"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
@@ -123,13 +122,15 @@ export function Lightbox({
           alt={current.alt || current.title || ""}
           className="max-h-[72vh] max-w-[92vw] rounded-lg object-contain shadow-2xl animate-fade-in"
         />
-        <figcaption className="flex max-w-2xl items-start justify-between gap-6 px-2 text-center">
-          <div>
+        <figcaption className="flex w-full max-w-2xl items-start justify-between gap-6 px-2 text-center">
+          <div className="min-w-0 text-start sm:text-center">
             {current.title && (
-              <p className="text-lg font-medium text-white">{current.title}</p>
+              <p className="font-display text-lg font-medium text-white">
+                {current.title}
+              </p>
             )}
             {current.description && (
-              <p className="mt-1 text-sm leading-relaxed text-white/60">
+              <p className="mt-1 text-sm leading-relaxed text-white/55">
                 {current.description}
               </p>
             )}
@@ -138,7 +139,7 @@ export function Lightbox({
             type="button"
             onClick={share}
             aria-label="مشاركة الصورة"
-            className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/80 transition hover:bg-white/10"
+            className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/70 transition hover:bg-white/10 hover:text-white"
           >
             {shareState === "copied" ? (
               <Check className="h-3.5 w-3.5" />

@@ -5,7 +5,7 @@ import { ArrowRight, ArrowLeft } from "lucide-react";
 
 import { ProjectForm } from "@/components/admin/ProjectForm";
 import { ImageManager } from "@/components/admin/ImageManager";
-import { Badge, SectionLabel } from "@/components/ui/primitives";
+import { Badge } from "@/components/ui/primitives";
 import {
   getProjectById,
   getImagesByProject,
@@ -50,11 +50,13 @@ export default async function EditProjectPage({
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <SectionLabel>تعديل مشروع</SectionLabel>
-            <h1 className="text-3xl font-semibold tracking-wide">
+            <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
+              تعديل مشروع
+            </p>
+            <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-fg">
               {project.title}
             </h1>
-            <div className="mt-2">
+            <div className="mt-3">
               <Badge
                 tone={project.status === "published" ? "green" : "amber"}
               >
@@ -67,8 +69,8 @@ export default async function EditProjectPage({
 
       <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
         {/* تفاصيل المشروع */}
-        <div className="rounded-2xl border border-fg/10 bg-bg/50 p-6 sm:p-8">
-          <h2 className="mb-6 text-lg font-medium tracking-wide">
+        <div className="rounded-2xl border border-fg/12 bg-bg/40 p-6 sm:p-8">
+          <h2 className="mb-6 font-display text-lg font-semibold tracking-tight">
             بيانات المشروع
           </h2>
           <ProjectForm
@@ -89,7 +91,9 @@ export default async function EditProjectPage({
         {/* إدارة الصور */}
         <div className="space-y-6">
           <div>
-            <h2 className="text-lg font-medium tracking-wide">معرض الصور</h2>
+            <h2 className="font-display text-lg font-semibold tracking-tight">
+              معرض الصور
+            </h2>
             <p className="mt-1 text-sm text-fg/55">
               ارفع الصور، رتبها بالسحب، وحدد صورة الغلاف.
             </p>

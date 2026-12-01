@@ -21,10 +21,14 @@ export function MasonryGallery({
   if (images.length === 0) {
     return (
       <div className="masonry">
-        <div className="rounded-2xl border border-dashed border-fg/20 px-6 py-16 text-center">
-          <p className="text-lg font-medium">{emptyTitle}</p>
+        <div className="rounded-2xl border border-dashed border-fg/18 px-6 py-20 text-center">
+          <p className="font-display text-xl font-semibold tracking-tight">
+            {emptyTitle}
+          </p>
           {emptyDescription && (
-            <p className="mt-2 text-sm text-fg/55">{emptyDescription}</p>
+            <p className="mt-3 text-sm leading-relaxed text-fg/50">
+              {emptyDescription}
+            </p>
           )}
         </div>
       </div>
@@ -41,11 +45,11 @@ export function MasonryGallery({
             key={img.id}
             type="button"
             onClick={() => setLightboxIndex(i)}
-            className="group relative block w-full overflow-hidden rounded-xl border border-fg/10 bg-fg/5 text-left transition duration-500 hover:border-fg/25"
+            className="group relative block w-full overflow-hidden rounded-xl bg-fg/[0.03] text-left"
             aria-label={`عرض ${img.title || "الصورة"}`}
           >
             <img
-              src={cardImageUrl(img.storage_path, 800)}
+              src={cardImageUrl(img.storage_path, 900)}
               alt={img.alt_text || img.title || ""}
               width={img.width ?? undefined}
               height={img.height ?? undefined}
@@ -53,17 +57,34 @@ export function MasonryGallery({
               decoding="async"
               style={{ aspectRatio: aspectRatio(img.width, img.height) }}
               className={cn(
-                "w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]",
-                "bg-fg/10"
+                "w-full object-cover transition duration-[800ms] ease-out group-hover:scale-[1.035]",
+                "bg-fg/[0.06]"
               )}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/10 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90" />
-            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-4">
-              <p className="truncate text-sm font-medium text-white/90">
-                {img.title || "صورة"}
-              </p>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white/80 backdrop-blur-sm transition group-hover:bg-accent group-hover:text-ink-950">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            {/* طبقة تعتيم دقيقة تظهر عند المرور */}
+            <div className="absolute inset-0 bg-ink-950/0 transition-colors duration-500 group-hover:bg-ink-950/25" />
+            <div className="absolute inset-x-0 bottom-0 flex translate-y-2 items-center justify-between gap-3 p-5 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+              {(img.title || img.description) && (
+                <p className="text-sm font-medium text-white">
+                  {img.title || "صورة"}
+                </p>
+              )}
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 backdrop-blur-sm transition group-hover:border-accent group-hover:bg-accent group-hover:text-ink-950">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  <line x1="11" y1="8" x2="11" y2="14" />
+                  <line x1="8" y1="11" x2="14" y2="11" />
+                </svg>
               </span>
             </div>
           </button>

@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, CalendarDays, Folder } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Folder, ImageIcon } from "lucide-react";
 
 import { MasonryGallery } from "@/components/site/MasonryGallery";
 import { ShareButton } from "@/components/site/ShareButton";
-import { Badge, Button, SectionLabel } from "@/components/ui/primitives";
+import { Badge, Button, SectionHeading } from "@/components/ui/primitives";
+import { Reveal } from "@/components/ui/Reveal";
 import {
   getProjectBySlug,
   getImagesByProject,
@@ -58,61 +59,66 @@ export default async function ProjectDetailPage({
 
   return (
     <article className="animate-fade-in">
-      {/* رأس المشروع */}
-      <header className="border-b border-fg/10 bg-bg/40">
+      {/* رأس المشروع التحريري */}
+      <header className="border-b border-fg/12 bg-bg/40">
         <div className="container-luxe py-14 sm:py-20">
-          <Link
-            href="/portfolio"
-            className="mb-8 inline-flex items-center gap-2 text-sm text-fg/55 transition hover:text-accent"
-          >
-            <ArrowRight className="h-4 w-4" />
-            رجوع إلى المعرض
-          </Link>
+          <Reveal>
+            <Link
+              href="/portfolio"
+              className="mb-10 inline-flex items-center gap-2 text-sm text-fg/50 transition hover:text-accent"
+            >
+              <ArrowRight className="h-4 w-4" />
+              رجوع إلى المعرض
+            </Link>
 
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="max-w-2xl">
-              {category && (
-                <Badge tone="accent" className="mb-4">
-                  <Folder className="h-3.5 w-3.5" />
-                  {category.name}
-                </Badge>
-              )}
-              <h1 className="text-3xl font-semibold leading-tight tracking-wide sm:text-4xl md:text-5xl">
-                {project.title}
-              </h1>
-              {project.description && (
-                <p className="mt-5 leading-relaxed text-fg/70">
-                  {project.description}
-                </p>
-              )}
-              <div className="mt-6 flex flex-wrap items-center gap-5 text-sm text-fg/55">
-                {project.project_date && (
-                  <span className="inline-flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-accent" />
-                    {formatDate(project.project_date)}
-                  </span>
+            <div className="flex flex-wrap items-start justify-between gap-6">
+              <div className="max-w-2xl">
+                {category && (
+                  <Badge tone="accent" className="mb-5">
+                    <Folder className="h-3.5 w-3.5" />
+                    {category.name}
+                  </Badge>
                 )}
-                <span className="inline-flex items-center gap-2">
-                  {images.length} صورة
-                </span>
+                <h1 className="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-fg sm:text-5xl md:text-[3.5rem]">
+                  {project.title}
+                </h1>
+                {project.description && (
+                  <p className="mt-6 text-lg leading-[1.9] tracking-normal text-fg/65">
+                    {project.description}
+                  </p>
+                )}
+                <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-fg/45">
+                  {project.project_date && (
+                    <span className="inline-flex items-center gap-2">
+                      <CalendarDays className="h-4 w-4 text-accent" />
+                      {formatDate(project.project_date)}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-2">
+                    <ImageIcon className="h-4 w-4 text-accent" />
+                    {images.length} صورة
+                  </span>
+                </div>
               </div>
-            </div>
 
-            <ShareButton
-              title={project.title}
-              className="shrink-0"
-              variant="outline"
-            />
-          </div>
+              <ShareButton
+                title={project.title}
+                className="shrink-0"
+                variant="outline"
+              />
+            </div>
+          </Reveal>
         </div>
       </header>
 
       {/* المعرض */}
-      <div className="container-luxe py-12 sm:py-16">
+      <div className="container-luxe py-14 sm:py-16">
         {images.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-fg/20 px-6 py-20 text-center">
-            <p className="text-lg font-medium">لا توجد صور في هذا المشروع بعد</p>
-            <Link href="/portfolio" className="mt-4 inline-block">
+          <div className="rounded-2xl border border-dashed border-fg/18 px-6 py-20 text-center">
+            <p className="font-display text-xl font-semibold tracking-tight">
+              لا توجد صور في هذا المشروع بعد
+            </p>
+            <Link href="/portfolio" className="mt-6 inline-block">
               <Button variant="outline" size="sm">
                 العودة إلى المعرض
               </Button>
@@ -123,58 +129,67 @@ export default async function ProjectDetailPage({
         )}
       </div>
 
-      {/* الانتقال بين المشاريع */}
-      <nav className="border-t border-fg/10">
-        <div className="container-luxe grid gap-4 py-10 sm:grid-cols-2">
+      {/* الانتقال بين المشاريع — شريط تحريري */}
+      <nav className="border-t border-fg/12">
+        <div className="container-luxe grid gap-px overflow-hidden bg-fg/12 sm:grid-cols-2">
           {siblings.prev ? (
             <Link
               href={`/portfolio/${siblings.prev.slug}`}
-              className="group flex items-center gap-4 rounded-2xl border border-fg/10 p-5 transition hover:border-fg/30"
+              className="group flex items-center gap-4 bg-bg p-7 transition-colors hover:bg-fg/[0.02] sm:col-span-1"
             >
-              <ArrowRight className="h-5 w-5 shrink-0 text-fg/40 transition group-hover:translate-x-1 group-hover:text-accent" />
-              <div>
-                <p className="text-2xs uppercase tracking-[0.3em] text-fg/45">
+              <ArrowRight className="h-5 w-5 shrink-0 text-fg/35 transition group-hover:translate-x-1 group-hover:text-accent" />
+              <div className="min-w-0">
+                <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
                   السابق
                 </p>
-                <p className="font-medium">{siblings.prev.title}</p>
+                <p className="mt-1 truncate font-display text-lg font-semibold text-fg transition group-hover:text-accent">
+                  {siblings.prev.title}
+                </p>
               </div>
             </Link>
           ) : (
-            <div />
+            <div className="bg-bg p-7 sm:col-span-1" />
           )}
           {siblings.next && (
             <Link
               href={`/portfolio/${siblings.next.slug}`}
-              className="group flex items-center justify-end gap-4 rounded-2xl border border-fg/10 p-5 text-right transition hover:border-fg/30 sm:col-start-2"
+              className="group flex items-center justify-end gap-4 bg-bg p-7 text-right transition-colors hover:bg-fg/[0.02] sm:col-span-1"
             >
-              <div className="text-right">
-                <p className="text-2xs uppercase tracking-[0.3em] text-fg/45">
+              <div className="min-w-0 text-right">
+                <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
                   التالي
                 </p>
-                <p className="font-medium">{siblings.next.title}</p>
+                <p className="mt-1 truncate font-display text-lg font-semibold text-fg transition group-hover:text-accent">
+                  {siblings.next.title}
+                </p>
               </div>
-              <ArrowLeft className="h-5 w-5 shrink-0 text-fg/40 transition group-hover:-translate-x-1 group-hover:text-accent" />
+              <ArrowLeft className="h-5 w-5 shrink-0 text-fg/35 transition group-hover:-translate-x-1 group-hover:text-accent" />
             </Link>
           )}
         </div>
       </nav>
 
       {/* دعوة خفيفة */}
-      <section className="container-luxe pb-20">
-        <div className="rounded-3xl border border-fg/10 bg-bg/50 p-10 text-center">
-          <SectionLabel>هل أعجبتك هذه الأعمال؟</SectionLabel>
-          <h2 className="text-2xl font-semibold tracking-wide">
-            أحرّك أفكارك بالصورة
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-fg/60">
-            تواصل معي لتحقيق مشروعك الفوتوغرافي القادم.
-          </p>
-          <Link href="/contact" className="mt-8 inline-block">
-            <Button variant="gold" size="lg">
-              ابدأ مشروعك
-            </Button>
-          </Link>
-        </div>
+      <section className="container-luxe py-20">
+        <Reveal>
+          <div className="rounded-3xl border border-fg/12 bg-bg/50 p-10 text-center sm:p-14">
+            <SectionHeading
+              index=""
+              kicker="هل أعجبتك هذه الأعمال؟"
+              title="أحرّك أفكارك بالصورة"
+              align="center"
+              className="[&_h2]:text-2xl"
+            />
+            <p className="mx-auto mt-4 max-w-xl text-fg/55">
+              تواصل معي لتحقيق مشروعك الفوتوغرافي القادم.
+            </p>
+            <Link href="/contact" className="mt-8 inline-block">
+              <Button variant="gold" size="lg">
+                ابدأ مشروعك
+              </Button>
+            </Link>
+          </div>
+        </Reveal>
       </section>
     </article>
   );

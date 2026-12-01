@@ -396,7 +396,7 @@ function EditImageDialog({
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             إلغاء
           </Button>
-          <Button type="submit" variant="primary" size="sm">
+          <Button type="submit" variant="solid" size="sm">
             حفظ
           </Button>
         </div>

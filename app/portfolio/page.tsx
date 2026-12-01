@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 
 import { PortfolioGallery } from "@/components/site/PortfolioGallery";
-import { SectionLabel, Spinner } from "@/components/ui/primitives";
+import { SectionHeading, Spinner } from "@/components/ui/primitives";
+import { Reveal } from "@/components/ui/Reveal";
 import { getCategories, getGalleryImages } from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 
@@ -23,17 +24,16 @@ export default async function PortfolioPage({
   ]);
 
   return (
-    <div className="container-luxe py-16 sm:py-24">
-      <header className="mb-12">
-        <SectionLabel>المعرض</SectionLabel>
-        <h1 className="text-4xl font-semibold tracking-wide sm:text-5xl">
-          معرض الأعمال
-        </h1>
-        <p className="mt-4 max-w-2xl leading-relaxed text-fg/60">
-          مجموعة منتقاة من الصور والمشاريع الفوتوغرافية. اضغط على أي صورة
-          لعرضها بجودة عالية والتنقل بينها.
-        </p>
-      </header>
+    <div className="container-luxe pt-16 sm:pt-24">
+      <Reveal>
+        <header className="mb-16 max-w-3xl sm:mb-20">
+          <SectionHeading index="01" kicker="المعرض" title="أعمال فوتوغرافية" />
+          <p className="mt-6 text-lg leading-[1.9] tracking-normal text-fg/60">
+            مجموعة منتقاة من الصور والمشاريع الفوتوغرافية. اضغط على أي صورة لعرضها
+            بجودة عالية والتنقل بينها بسلاسة.
+          </p>
+        </header>
+      </Reveal>
 
       <Suspense
         fallback={

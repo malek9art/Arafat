@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { MessageCircle, Phone, Mail, MapPin, Send } from "lucide-react";
+import { MessageCircle, Phone, Mail, Send, ArrowRight } from "lucide-react";
 
 import { ContactForm } from "@/components/site/ContactForm";
-import { SectionLabel } from "@/components/ui/primitives";
+import { SectionHeading } from "@/components/ui/primitives";
+import { Reveal } from "@/components/ui/Reveal";
 import { getProfile } from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 
@@ -36,94 +37,95 @@ export default async function ContactPage() {
 
   return (
     <div className="container-luxe py-16 sm:py-24">
-      <header className="mb-14 max-w-2xl">
-        <SectionLabel>تواصل</SectionLabel>
-        <h1 className="text-4xl font-semibold tracking-wide sm:text-5xl">
-          لبدء جلسة تصويرك
-        </h1>
-        <p className="mt-5 leading-relaxed text-fg/65">
-          أخبرني عن فكرتك، نوع الجلسة، والجدول الزمني الذي تفضله، وسأقوم
-          بالرد عليك في أقرب وقت. جميع الرسائل تُحفظ ويمكن إدارتها من لوحة
-          التحكم.
-        </p>
-      </header>
+      <Reveal>
+        <header className="mb-16 max-w-3xl">
+          <SectionHeading index="01" kicker="تواصل" title="لبدء جلسة تصويرك" />
+          <p className="mt-6 text-lg leading-[1.9] tracking-normal text-fg/60">
+            أخبرني عن فكرتك، نوع الجلسة، والجدول الزمني الذي تفضله، وسأقوم بالرد
+            عليك في أقرب وقت. جميع الرسائل تُحفظ ويمكن إدارتها من لوحة التحكم.
+          </p>
+        </header>
+      </Reveal>
 
-      <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+      <div className="grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         {/* بيانات التواصل */}
-        <aside className="space-y-6">
-          <div className="rounded-2xl border border-fg/10 bg-bg/50 p-8">
-            <h2 className="mb-6 text-sm font-medium tracking-wide text-fg/60">
-              بيانات التواصل
-            </h2>
-            <ul className="space-y-5">
-              {contactItems.map((item) => (
-                <li key={item.label}>
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      target={item.href.startsWith("http") ? "_blank" : undefined}
-                      rel="noopener noreferrer"
-                      className="group flex items-start gap-4"
-                    >
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/30 text-accent transition group-hover:bg-accent group-hover:text-ink-950">
-                        <item.icon className="h-5 w-5" />
-                      </span>
-                      <span>
-                        <span className="block text-2xs uppercase tracking-[0.3em] text-fg/45">
-                          {item.label}
+        <aside className="flex flex-col gap-6">
+          <Reveal>
+            <div className="rounded-3xl border border-fg/12 bg-bg/40 p-8 sm:p-10">
+              <h2 className="mb-8 text-xs font-medium uppercase tracking-widest text-fg/40">
+                بيانات التواصل
+              </h2>
+              <ul className="space-y-7">
+                {contactItems.map((item) => (
+                  <li key={item.label}>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target={item.href.startsWith("http") ? "_blank" : undefined}
+                        rel="noopener noreferrer"
+                        className="group flex items-start gap-4"
+                      >
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-accent/25 text-accent transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-ink-950">
+                          <item.icon className="h-5 w-5" />
                         </span>
-                        <span className="mt-1 block font-medium text-fg/85">
-                          {item.value}
+                        <span>
+                          <span className="block text-2xs font-medium uppercase tracking-widest text-fg/40">
+                            {item.label}
+                          </span>
+                          <span className="mt-1 block font-medium text-fg/85">
+                            {item.value}
+                          </span>
                         </span>
-                      </span>
-                    </a>
-                  ) : (
-                    <div className="flex items-start gap-4">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/30 text-accent">
-                        <item.icon className="h-5 w-5" />
-                      </span>
-                      <span>
-                        <span className="block text-2xs uppercase tracking-[0.3em] text-fg/45">
-                          {item.label}
+                      </a>
+                    ) : (
+                      <div className="flex items-start gap-4">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-accent/25 text-accent">
+                          <item.icon className="h-5 w-5" />
                         </span>
-                        <span className="mt-1 block font-medium text-fg/85">
-                          {item.value}
+                        <span>
+                          <span className="block text-2xs font-medium uppercase tracking-widest text-fg/40">
+                            {item.label}
+                          </span>
+                          <span className="mt-1 block font-medium text-fg/85">
+                            {item.value}
+                          </span>
                         </span>
-                      </span>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
 
           {profile?.whatsapp_url && (
-            <a
-              href={profile.whatsapp_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between gap-4 rounded-2xl bg-accent p-6 text-ink-950 transition hover:bg-accent-light"
-            >
-              <div className="flex items-center gap-3">
-                <Send className="h-5 w-5" />
-                <div>
-                  <p className="text-sm font-medium">تواصل سريع عبر واتساب</p>
-                  <p className="text-xs text-ink-950/70">للاستفسار والحجز المباشر</p>
+            <Reveal>
+              <a
+                href={profile.whatsapp_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-4 rounded-3xl bg-accent p-6 text-ink-950 transition hover:bg-accent-light"
+              >
+                <div className="flex items-center gap-3">
+                  <Send className="h-5 w-5" />
+                  <div>
+                    <p className="text-sm font-medium">تواصل سريع عبر واتساب</p>
+                    <p className="text-xs text-ink-950/70">للاستفسار والحجز المباشر</p>
+                  </div>
                 </div>
-              </div>
-              <MessageCircle className="h-5 w-5" />
-            </a>
+                <ArrowRight className="h-5 w-5" />
+              </a>
+            </Reveal>
           )}
-
-          <div className="flex items-center gap-2 rounded-2xl border border-dashed border-fg/15 p-5 text-sm text-fg/50">
-            <MapPin className="h-4 w-4 text-accent" />
-            يمكننا الترتيب لجلسات التصوير حسب موقعك والمواعيد المتاحة.
-          </div>
         </aside>
 
         {/* النموذج */}
         <div>
-          <ContactForm profileEmail={profile?.contact_email} />
+          <Reveal>
+            <div className="rounded-3xl border border-fg/12 bg-bg/40 p-8 sm:p-10">
+              <ContactForm profileEmail={profile?.contact_email} />
+            </div>
+          </Reveal>
         </div>
       </div>
     </div>

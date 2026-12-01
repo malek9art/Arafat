@@ -10,34 +10,25 @@ const config = {
     extend: {
       colors: {
         // قيم CSS variables كمتغيرات ألوان حقيقية تدعم معدّلات التعتيم (<alpha-value>)
-        // حتى يعمل النمط text-fg/80 و border-fg/10 و bg-bg/50 بسلاسة في الوضعين الفاتح والداكن.
-        fg: "rgb(var(--fg-rgb) / <alpha-value>)",
+        // لضمان عمل text-fg/80 و border-accent/20 و bg-bg/50 بسلاسة في الوضعين.
         bg: "rgb(var(--bg-rgb) / <alpha-value>)",
-        // درجات الأسود الفحمي والأبيض الدافئ والرمادي المحايد
-        ink: {
-          DEFAULT: "#0f0f0f",
-          950: "#0a0a0a",
-          900: "#141414",
-          800: "#1c1c1c",
-          700: "#262626",
-          600: "#3a3a3a",
-          500: "#525252",
-        },
-        warm: {
-          DEFAULT: "#faf7f2",
-          100: "#f4f0e9",
-          200: "#e8e2d8",
-        },
-        stone: {
-          400: "#a8a29e",
-          500: "#78716c",
-          600: "#57534e",
-        },
-        // لون التمييز الهادئ: برونزي دافئ
+        fg: "rgb(var(--fg-rgb) / <alpha-value>)",
+        muted: "rgb(var(--muted-rgb) / <alpha-value>)",
+        // لون التمييز البرونزي الفاخر (يتبّع الوضع الفاتح/الداكن عبر CSS variables)
         accent: {
-          DEFAULT: "#b08d57",
-          light: "#c9a574",
-          dark: "#8f6f45",
+          DEFAULT: "rgb(var(--accent-rgb) / <alpha-value>)",
+          light: "rgb(var(--accent-light-rgb) / <alpha-value>)",
+          dark: "rgb(var(--accent-dark-rgb) / <alpha-value>)",
+        },
+        // خلفيات داكنة صلبة تُستخدم فوق الصور وللأقسام الكاملة
+        ink: {
+          DEFAULT: "#0b0907",
+          950: "#0b0907",
+          900: "#15110c",
+          800: "#1f1a13",
+          700: "#2b2419",
+          600: "#3a3122",
+          500: "#4a4131",
         },
       },
       fontFamily: {
@@ -58,15 +49,51 @@ const config = {
           "serif",
         ],
       },
+      // نظام أحجام طباعية تحريري واضح
       fontSize: {
         "2xs": ["0.6875rem", { lineHeight: "1rem" }],
+        xs: ["0.75rem", { lineHeight: "1.25rem" }],
+        sm: ["0.875rem", { lineHeight: "1.5rem" }],
+        base: ["1rem", { lineHeight: "1.85rem" }],
+        lg: ["1.125rem", { lineHeight: "2rem" }],
+        xl: ["1.375rem", { lineHeight: "2.2rem" }],
+        "2xl": ["1.75rem", { lineHeight: "2.6rem" }],
+        "3xl": ["2.25rem", { lineHeight: "2.9rem" }],
+        "4xl": ["3rem", { lineHeight: "3.4rem" }],
+        "5xl": ["4rem", { lineHeight: "4.2rem" }],
+        "6xl": ["5.5rem", { lineHeight: "5.4rem" }],
+      },
+      fontWeight: {
+        light: "300",
+        normal: "400",
+        medium: "500",
+        semibold: "600",
+        bold: "700",
       },
       letterSpacing: {
-        tightest: "0.3em",
+        tightest: "-0.04em",
+        tighter: "-0.02em",
+        tight: "-0.01em",
+        normal: "0em",
+        wide: "0.08em",
+        wider: "0.16em",
+        widest: "0.3em",
+        "widest-2": "0.4em",
+      },
+      spacing: {
+        "18": "4.5rem",
+        "22": "5.5rem",
+        "26": "6.5rem",
+        "30": "7.5rem",
+        "34": "8.5rem",
+      },
+      borderRadius: {
+        "4xl": "2rem",
+        "5xl": "2.5rem",
       },
       keyframes: {
         "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(16px)" },
+          "0%": { opacity: "0", transform: "translateY(20px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "fade-in": {
@@ -77,11 +104,16 @@ const config = {
           "0%": { transform: "scale(1)" },
           "100%": { transform: "scale(1.12)" },
         },
+        "slide-down": {
+          "0%": { opacity: "0", transform: "translateY(-8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
       },
       animation: {
-        "fade-up": "fade-up 0.7s ease-out both",
+        "fade-up": "fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both",
         "fade-in": "fade-in 0.9s ease-out both",
-        "slow-zoom": "slow-zoom 12s ease-out forwards",
+        "slow-zoom": "slow-zoom 16s ease-out forwards",
+        "slide-down": "slide-down 0.4s ease-out both",
       },
     },
   },

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
-import { CheckCircle2, Quote } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, Quote, ArrowRight } from "lucide-react";
 
-import { SectionLabel, Badge, EmptyState } from "@/components/ui/primitives";
+import {
+  SectionHeading,
+  Badge,
+  EmptyState,
+} from "@/components/ui/primitives";
+import { Reveal } from "@/components/ui/Reveal";
 import { getProfile } from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { portraitUrl } from "@/lib/images";
@@ -18,131 +24,161 @@ export default async function AboutPage() {
   return (
     <div className="container-luxe py-16 sm:py-24">
       {/* الترويجة */}
-      <header className="mb-16 text-center">
-        <SectionLabel>عن المصور</SectionLabel>
-        <h1 className="text-4xl font-semibold tracking-wide sm:text-5xl">
-          {profile?.full_name ?? "عرفات المقرعي"}
-        </h1>
-        <p className="mt-3 text-accent">
-          {profile?.professional_title ?? "مصور فوتوغرافي"}
-        </p>
-      </header>
+      <Reveal>
+        <header className="mb-20 max-w-3xl">
+          <SectionHeading index="01" kicker="عن المصور" title="عرفات المقرعي" />
+          <p className="mt-5 text-lg tracking-normal text-accent">
+            {profile?.professional_title ?? "مصور فوتوغرافي"}
+          </p>
+        </header>
+      </Reveal>
 
-      <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-        {/* الصورة الشخصية */}
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-3xl border border-fg/10 bg-fg/5">
-            <img
-              src={portrait}
-              alt={profile?.full_name ?? "عرفات المقرعي"}
-              className="h-full w-full object-cover"
-            />
-          </div>
+      <div className="grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        {/* الصورة الشخصية — عالقة */}
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <Reveal>
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-3xl bg-fg/[0.03]">
+              <img
+                src={portrait}
+                alt={profile?.full_name ?? "عرفات المقرعي"}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </Reveal>
           {profile?.tagline && (
-            <p className="mt-6 text-center text-base leading-relaxed text-fg/65">
+            <p className="mt-6 text-center text-base leading-relaxed tracking-normal text-fg/60">
               {profile.tagline}
             </p>
           )}
         </div>
 
         {/* المحتوى */}
-        <div className="space-y-16">
+        <div className="flex flex-col gap-20">
           {/* النص التعريفي */}
           <section>
-            {profile?.bio ? (
-              <p className="text-lg leading-[2] text-fg/80">
-                {profile.bio}
-              </p>
-            ) : (
-              <EmptyState
-                title="النص التعريفي سيظهر هنا"
-                description="عند إضافة نبذتك التعريفية من لوحة التحكم (إدارة المحتوى)، ستظهر هنا مباشرة."
-              />
-            )}
+            <Reveal>
+              {profile?.bio ? (
+                <p className="font-display text-2xl font-medium leading-[1.9] tracking-normal text-fg/85 sm:text-[1.7rem]">
+                  {profile.bio}
+                </p>
+              ) : (
+                <EmptyState
+                  title="النص التعريفي سيظهر هنا"
+                  description="عند إضافة نبذتك التعريفية من لوحة التحكم (إدارة المحتوى)، ستظهر هنا مباشرة."
+                />
+              )}
+            </Reveal>
           </section>
 
           {/* الفلسفة والأسلوب */}
           <section>
-            <SectionLabel>الفلسفة والأسلوب</SectionLabel>
-            <div className="relative rounded-2xl border border-fg/10 bg-bg/50 p-8">
-              <Quote className="absolute right-6 top-6 h-10 w-10 text-accent/20" />
-              {profile?.philosophy ? (
-                <p className="text-lg leading-[2] text-fg/75">
-                  {profile.philosophy}
-                </p>
-              ) : (
-                <p className="text-fg/50">
-                  ستظهر فلسفتك وأسلوبك في التصوير هنا بمجرد إضافتهما من لوحة التحكم.
-                </p>
-              )}
-            </div>
+            <Reveal>
+              <SectionHeading index="02" kicker="الفلسفة" title="الأسلوب الفني" />
+              <div className="relative mt-8 overflow-hidden rounded-3xl border border-fg/12 bg-bg/40 p-8 sm:p-10">
+                <Quote className="absolute right-6 top-6 h-12 w-12 text-accent/20" />
+                {profile?.philosophy ? (
+                  <p className="font-display text-xl font-medium leading-[1.9] tracking-normal text-fg/75 sm:text-2xl">
+                    {profile.philosophy}
+                  </p>
+                ) : (
+                  <p className="text-fg/50">
+                    ستظهر فلسفتك وأسلوبك في التصوير هنا بمجرد إضافتهما من لوحة
+                    التحكم.
+                  </p>
+                )}
+              </div>
+            </Reveal>
           </section>
 
           {/* أنواع التصوير */}
           {(profile?.services?.length ?? 0) > 0 && (
             <section>
-              <SectionLabel>أنواع التصوير</SectionLabel>
-              <div className="flex flex-wrap gap-3">
-                {profile!.services.map((service) => (
-                  <Badge key={service} tone="neutral">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-accent" />
-                    {service}
-                  </Badge>
-                ))}
-              </div>
+              <Reveal>
+                <SectionHeading index="03" kicker="مجالات" title="أنواع التصوير" />
+                <div className="mt-8 flex flex-wrap gap-3">
+                  {profile!.services.map((service) => (
+                    <Badge key={service} tone="neutral">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-accent" />
+                      {service}
+                    </Badge>
+                  ))}
+                </div>
+              </Reveal>
             </section>
           )}
 
           {/* الخبرات */}
           {(profile?.experience?.length ?? 0) > 0 && (
             <section>
-              <SectionLabel>الخبرات والإنجازات</SectionLabel>
-              <ul className="space-y-4">
-                {profile!.experience.map((exp) => (
-                  <li
-                    key={exp}
-                    className="flex items-start gap-3 text-fg/75"
-                  >
-                    <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-accent" />
-                    <span className="leading-relaxed">{exp}</span>
-                  </li>
-                ))}
-              </ul>
+              <Reveal>
+                <SectionHeading index="04" kicker="مسيرة" title="الخبرات والإنجازات" />
+                <ul className="mt-8 space-y-5">
+                  {profile!.experience.map((exp) => (
+                    <li
+                      key={exp}
+                      className="flex items-start gap-4 text-fg/75"
+                    >
+                      <CheckCircle2 className="mt-1.5 h-4 w-4 shrink-0 text-accent" />
+                      <span className="leading-relaxed tracking-normal">{exp}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
             </section>
           )}
 
           {/* روابط مهنية */}
           <section>
-            <SectionLabel>الروابط المهنية</SectionLabel>
-            <div className="flex flex-wrap gap-3">
-              {profile?.whatsapp_url && (
-                <a
-                  href={profile.whatsapp_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/75 transition hover:border-accent/50 hover:text-accent"
-                >
-                  واتساب
-                </a>
-              )}
-              {profile?.contact_email && (
-                <a
-                  href={`mailto:${profile.contact_email}`}
-                  className="rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/75 transition hover:border-accent/50 hover:text-accent"
-                >
-                  {profile.contact_email}
-                </a>
-              )}
-              {profile?.contact_phone && (
-                <a
-                  href={`tel:${profile.contact_phone}`}
-                  className="rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/75 transition hover:border-accent/50 hover:text-accent"
-                >
-                  {profile.contact_phone}
-                </a>
-              )}
-            </div>
+            <Reveal>
+              <SectionHeading index="05" kicker="تواصل" title="الروابط المهنية" />
+              <div className="mt-8 flex flex-wrap gap-3">
+                {profile?.whatsapp_url && (
+                  <a
+                    href={profile.whatsapp_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/70 transition hover:border-accent/50 hover:text-accent"
+                  >
+                    واتساب
+                  </a>
+                )}
+                {profile?.contact_email && (
+                  <a
+                    href={`mailto:${profile.contact_email}`}
+                    className="rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/70 transition hover:border-accent/50 hover:text-accent"
+                  >
+                    {profile.contact_email}
+                  </a>
+                )}
+                {profile?.contact_phone && (
+                  <a
+                    href={`tel:${profile.contact_phone}`}
+                    className="rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/70 transition hover:border-accent/50 hover:text-accent"
+                  >
+                    {profile.contact_phone}
+                  </a>
+                )}
+              </div>
+            </Reveal>
           </section>
+
+          {/* CTA */}
+          <Reveal>
+            <div className="flex flex-col items-start gap-5 rounded-3xl bg-ink-950 p-8 sm:p-10">
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                هل ترغب بجلسة تصوير؟
+              </h2>
+              <p className="max-w-md text-sm leading-relaxed text-white/60">
+                أخبرني عن فكرتك، وسأعمل على تحويلها إلى صورة استثنائية.
+              </p>
+              <Link href="/contact">
+                <span className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-medium text-ink-950 transition hover:bg-accent-light">
+                  ابدأ مشروعك
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </div>
     </div>

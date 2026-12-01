@@ -224,7 +224,7 @@ function CategoryEditForm({
           <X className="h-4 w-4" />
           إلغاء
         </button>
-        <Button type="submit" variant="primary" size="sm">
+        <Button type="submit" variant="solid" size="sm">
           <Check className="h-4 w-4" />
           حفظ
         </Button>

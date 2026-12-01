@@ -5,52 +5,68 @@ import { formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/primitives";
 import type { Category, Project } from "@/lib/types";
 
+type ProjectCardVariant = "default" | "wide" | "compact";
+
 export function ProjectCard({
   project,
   category,
+  variant = "default",
 }: {
   project: Project;
   category?: Category | null;
+  variant?: ProjectCardVariant;
 }) {
   const cover = project.cover_image_path ?? "";
+
+  const aspect =
+    variant === "wide"
+      ? "aspect-[16/10]"
+      : variant === "compact"
+        ? "aspect-[4/5]"
+        : "aspect-[5/4]";
+
+  const imageClass =
+    variant === "wide" ? "aspect-[16/10]" : aspect;
 
   return (
     <Link
       href={`/portfolio/${project.slug}`}
-      className="group relative block overflow-hidden rounded-2xl border border-fg/10 bg-fg/5"
+      className="group relative block overflow-hidden rounded-2xl bg-fg/[0.03]"
     >
       {cover ? (
         <div className="relative overflow-hidden">
           <img
-            src={cardImageUrl(cover, 900)}
+            src={cardImageUrl(cover, variant === "compact" ? 700 : 1100)}
             alt={project.title}
             loading="lazy"
             decoding="async"
-            className="aspect-[4/3] w-full object-cover transition duration-700 ease-out group-hover:scale-[1.05]"
+            className={`${imageClass} w-full object-cover transition duration-[900ms] ease-out group-hover:scale-[1.04]`}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-950/75 via-ink-950/10 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-95" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/10 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90" />
         </div>
       ) : (
-        <div className="flex aspect-[4/3] w-full items-center justify-center bg-fg/8">
-          <span className="text-2xs uppercase tracking-[0.3em] text-fg/40">
+        <div className={`flex ${imageClass} w-full items-center justify-center bg-fg/[0.04]`}>
+          <span className="text-2xs uppercase tracking-[0.3em] text-fg/35">
             لا توجد صورة غلاف
           </span>
         </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+      <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
         {category && (
           <Badge tone="accent" className="mb-3">
             {category.name}
           </Badge>
         )}
-        <h3 className="text-lg font-medium leading-snug text-white sm:text-xl">
+        <h3 className="font-display text-xl font-semibold leading-snug text-white sm:text-2xl">
           {project.title}
         </h3>
-        <p className="mt-1.5 text-xs text-white/55">
-          {project.project_date ? formatDate(project.project_date) : "تصوير فوتوغرافي"}
-        </p>
-        <div className="mt-3 flex items-center gap-2 text-sm text-accent-light opacity-0 transition-all duration-400 group-hover:opacity-100">
+        {variant !== "compact" && (
+          <p className="mt-2 text-sm text-white/55">
+            {project.project_date ? formatDate(project.project_date) : "تصوير فوتوغرافي"}
+          </p>
+        )}
+        <div className="mt-4 flex items-center gap-2 text-sm text-accent-light opacity-0 transition-all duration-500 group-hover:opacity-100">
           <span>عرض المشروع</span>
           <svg
             width="16"

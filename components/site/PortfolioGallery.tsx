@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 
 import { MasonryGallery } from "./MasonryGallery";
 import { cn } from "@/lib/utils";
@@ -53,51 +55,73 @@ export function PortfolioGallery({
   }, [filtered]);
 
   return (
-    <div className="space-y-20">
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setCategory("")}
-          className={cn(
-            "rounded-full border px-5 py-2 text-sm transition",
-            !activeCategory
-              ? "border-accent bg-accent/10 text-accent"
-              : "border-fg/15 text-fg/65 hover:border-fg/40"
-          )}
-        >
-          الكل
-        </button>
-        {categories.map((cat) => (
+    <div className="space-y-22 lg:space-y-26">
+      {/* شريط التصنيفات التحريري */}
+      <div className="sticky top-[4.5rem] z-20 -mx-5 mb-4 border-b border-fg/12 bg-bg/90 px-5 py-4 backdrop-blur-xl sm:-mx-8 sm:px-8 sm:top-20 lg:-mx-12 lg:px-12">
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
           <button
-            key={cat.id}
             type="button"
-            onClick={() => setCategory(cat.slug)}
+            onClick={() => setCategory("")}
             className={cn(
-              "rounded-full border px-5 py-2 text-sm transition",
-              activeCategory === cat.slug
-                ? "border-accent bg-accent/10 text-accent"
-                : "border-fg/15 text-fg/65 hover:border-fg/40"
+              "shrink-0 rounded-full border px-5 py-2 text-sm tracking-wide transition-colors",
+              !activeCategory
+                ? "border-fg bg-fg text-bg"
+                : "border-fg/15 text-fg/55 hover:border-fg/40"
             )}
           >
-            {cat.name}
+            الكل
           </button>
-        ))}
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setCategory(cat.slug)}
+              className={cn(
+                "shrink-0 rounded-full border px-5 py-2 text-sm tracking-wide transition-colors",
+                activeCategory === cat.slug
+                  ? "border-fg bg-fg text-bg"
+                  : "border-fg/15 text-fg/55 hover:border-fg/40"
+              )}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
       </div>
 
       {byProject.length === 0 ? (
-        <MasonryGallery images={[]} emptyTitle="لا توجد أعمال في هذا التصنيف" />
+        <MasonryGallery
+          images={[]}
+          emptyTitle="لا توجد أعمال في هذا التصنيف"
+          emptyDescription="جرّب اختيار تصنيف آخر، أو راجع المعرض الكامل."
+        />
       ) : (
-        byProject.map((project) => (
+        byProject.map((project, i) => (
           <section key={project.slug}>
-            <div className="mb-8 flex items-center gap-4">
-              <span className="h-px flex-1 bg-fg/10" />
-              <h2 className="text-xl font-medium tracking-wide sm:text-2xl">
-                {project.title}
-              </h2>
-              {project.category && (
-                <span className="text-sm text-fg/45">{project.category}</span>
-              )}
-              <span className="h-px flex-1 bg-fg/10" />
+            {/* رأس تحريري للمشروع */}
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+              <div className="flex items-baseline gap-5">
+                <span className="font-display text-sm text-accent">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+                  {project.title}
+                </h2>
+              </div>
+              <div className="flex items-center gap-4">
+                {project.category && (
+                  <span className="text-sm text-fg/45">{project.category}</span>
+                )}
+                <span className="text-sm text-fg/35">
+                  {project.images.length} صورة
+                </span>
+                <Link
+                  href={`/portfolio/${project.slug}`}
+                  className="link-underline inline-flex items-center gap-2 text-sm font-medium text-fg"
+                >
+                    عرض المشروع
+                  </Link>
+              </div>
             </div>
             <MasonryGallery images={project.images} />
           </section>

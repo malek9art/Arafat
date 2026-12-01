@@ -3,29 +3,33 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /* ------------------------- Button ------------------------- */
-type ButtonVariant = "primary" | "outline" | "ghost" | "danger" | "gold";
+type ButtonVariant =
+  | "solid"
+  | "gold"
+  | "outline"
+  | "ghost"
+  | "danger";
 type ButtonSize = "sm" | "md" | "lg";
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary:
-    "bg-fg text-bg hover:opacity-90 border border-transparent",
+  solid: "bg-fg text-bg hover:opacity-90 border border-transparent",
   gold: "bg-accent text-ink-950 hover:bg-accent-light border border-transparent",
   outline:
-    "border border-fg/30 text-fg hover:border-fg/70 bg-transparent",
+    "border border-fg/25 text-fg hover:border-fg/60 hover:bg-fg/[0.03] bg-transparent",
   ghost: "text-fg hover:bg-fg/5 bg-transparent border border-transparent",
   danger:
-    "bg-transparent text-red-600 border border-red-500/40 hover:border-red-500 hover:bg-red-500/5",
+    "bg-transparent text-red-600 dark:text-red-400 border border-red-500/40 hover:border-red-500 hover:bg-red-500/5",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: "px-4 py-2 text-sm",
-  md: "px-6 py-3 text-sm",
-  lg: "px-8 py-4 text-base",
+  sm: "px-5 py-2.5 text-sm tracking-wide",
+  md: "px-7 py-3.5 text-sm tracking-wide",
+  lg: "px-9 py-[1.125rem] text-base tracking-wide",
 };
 
 export function Button({
   className,
-  variant = "primary",
+  variant = "solid",
   size = "md",
   type = "button",
   ...props
@@ -37,7 +41,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-50 disabled:pointer-events-none",
+        "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50",
         buttonStyles[variant],
         buttonSizes[size],
         className
@@ -47,7 +51,7 @@ export function Button({
   );
 }
 
-/* ------------------------- Input ------------------------- */
+/* ------------------------- Input / Textarea / Select / Label ------------------------- */
 export function Input({
   className,
   ...props
@@ -61,7 +65,10 @@ export function Textarea({
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
-      className={cn("input-base min-h-32 resize-y leading-relaxed", className)}
+      className={cn(
+        "input-base min-h-32 resize-y leading-relaxed tracking-normal",
+        className
+      )}
       {...props}
     />
   );
@@ -95,12 +102,12 @@ export function Label({
 type BadgeTone = "neutral" | "accent" | "green" | "amber" | "red" | "blue";
 
 const badgeTones: Record<BadgeTone, string> = {
-  neutral: "bg-fg/8 text-fg/70 border-fg/15",
+  neutral: "bg-fg/8 text-fg/65 border-fg/15",
   accent: "bg-accent/12 text-accent border-accent/30",
-  green: "bg-emerald-500/12 text-emerald-600 border-emerald-500/30 dark:text-emerald-400",
-  amber: "bg-amber-500/12 text-amber-600 border-amber-500/30 dark:text-amber-400",
-  red: "bg-red-500/12 text-red-600 border-red-500/30 dark:text-red-400",
-  blue: "bg-sky-500/12 text-sky-600 border-sky-500/30 dark:text-sky-400",
+  green: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+  amber: "bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/30",
+  red: "bg-red-500/12 text-red-600 dark:text-red-400 border-red-500/30",
+  blue: "bg-sky-500/12 text-sky-600 dark:text-sky-400 border-sky-500/30",
 };
 
 export function Badge({
@@ -134,7 +141,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-fg/10 bg-bg/60",
+        "rounded-2xl border border-fg/12 bg-bg/50",
         className
       )}
       {...props}
@@ -149,7 +156,7 @@ export function Spinner({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-block h-5 w-5 animate-spin rounded-full border-2 border-fg/20 border-t-accent",
+        "inline-block h-5 w-5 animate-spin rounded-full border-2 border-fg/15 border-t-accent",
         className
       )}
       role="status"
@@ -158,20 +165,49 @@ export function Spinner({ className }: { className?: string }) {
   );
 }
 
-/* ------------------------- Section title ------------------------- */
-export function SectionLabel({
-  children,
+/* ------------------------- SectionHeading (تحريري) ------------------------- */
+/**
+ * عنوان قسم بأسلوب تحريري: رقم/علامة، عبارة صغيرة، ثم العنوان الكبير.
+ */
+export function SectionHeading({
+  index,
+  kicker,
+  title,
+  align = "start",
   className,
 }: {
-  children: React.ReactNode;
+  index?: string | number;
+  kicker?: string;
+  title: React.ReactNode;
+  align?: "start" | "center";
   className?: string;
 }) {
   return (
-    <div className={cn("mb-4 flex items-center gap-4", className)}>
-      <span className="h-px w-8 bg-accent" aria-hidden />
-      <span className="text-2xs font-medium uppercase tracking-[0.3em] text-accent">
-        {children}
-      </span>
+    <div
+      className={cn(
+        "flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6",
+        align === "center" && "items-center sm:flex-col sm:items-center",
+        className
+      )}
+    >
+      <div
+        className={cn(
+          "flex items-center gap-4",
+          align === "center" && "justify-center"
+        )}
+      >
+        {index !== undefined && (
+          <span className="font-display text-sm text-accent">{index}</span>
+        )}
+        {kicker && (
+          <span className="text-2xs font-medium uppercase tracking-widest text-fg/50">
+            {kicker}
+          </span>
+        )}
+      </div>
+      <h2 className="font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl md:text-[2.75rem]">
+        {title}
+      </h2>
     </div>
   );
 }
@@ -187,7 +223,7 @@ export function Alert({
   className?: string;
 }) {
   const tones = {
-    neutral: "border-fg/15 text-fg/80",
+    neutral: "border-fg/15 text-fg/80 bg-fg/[0.02]",
     error: "border-red-500/40 text-red-600 dark:text-red-400 bg-red-500/5",
     success:
       "border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5",
@@ -205,7 +241,7 @@ export function Alert({
   );
 }
 
-/* ------------------------- Empty state ------------------------- */
+/* ------------------------- EmptyState ------------------------- */
 export function EmptyState({
   title,
   description,
@@ -216,14 +252,16 @@ export function EmptyState({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-fg/20 px-6 py-16 text-center">
-      <h3 className="text-lg font-medium tracking-wide">{title}</h3>
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-fg/18 px-6 py-20 text-center">
+      <h3 className="font-display text-xl font-semibold tracking-tight">
+        {title}
+      </h3>
       {description && (
-        <p className="mt-2 max-w-md text-sm text-fg/60">
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-fg/55">
           {description}
         </p>
       )}
-      {children && <div className="mt-6">{children}</div>}
+      {children && <div className="mt-8">{children}</div>}
     </div>
   );
 }
