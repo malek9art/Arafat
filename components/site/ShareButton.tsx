@@ -13,7 +13,7 @@ export function ShareButton({
 }: {
   title: string;
   className?: string;
-  variant?: "primary" | "outline" | "ghost";
+  variant?: "solid" | "outline" | "ghost";
   size?: "sm" | "md";
 }) {
   const [state, setState] = React.useState<"idle" | "copied">("idle");

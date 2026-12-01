@@ -24,10 +24,15 @@ export default async function AdminProjectsPage() {
     categories.find((c) => c.id === id)?.name ?? "—";
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-4xl space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-wide">المشاريع</h1>
+          <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
+            الإدارة
+          </p>
+          <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-fg">
+            المشاريع
+          </h1>
           <p className="mt-2 text-sm text-fg/55">
             أنشئ المشاريع، أضف الصور، وانشرها أو أخفِها حسب الحاجة.
           </p>
@@ -53,10 +58,10 @@ export default async function AdminProjectsPage() {
           </Link>
         </EmptyState>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-fg/10">
+        <div className="overflow-hidden rounded-2xl border border-fg/12">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-fg/10 bg-fg/[0.03] text-2xs uppercase tracking-[0.2em] text-fg/45">
+              <tr className="border-b border-fg/12 bg-fg/[0.025] text-2xs uppercase tracking-widest text-fg/45">
                 <th className="px-5 py-3.5 text-start font-medium">المشروع</th>
                 <th className="px-5 py-3.5 text-start font-medium">التصنيف</th>
                 <th className="hidden px-5 py-3.5 text-start font-medium sm:table-cell">
@@ -66,7 +71,7 @@ export default async function AdminProjectsPage() {
                 <th className="px-5 py-3.5" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-fg/8">
+            <tbody className="divide-y divide-fg/10">
               {projects.map((project) => (
                 <tr key={project.id} className="transition hover:bg-fg/[0.02]">
                   <td className="px-5 py-4">

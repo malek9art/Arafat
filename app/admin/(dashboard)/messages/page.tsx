@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { MessageList } from "@/components/admin/MessageList";
-import { SectionLabel } from "@/components/ui/primitives";
 import { getMessages } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 
@@ -14,10 +13,14 @@ export default async function AdminMessagesPage() {
   const messages = await getMessages();
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-4xl space-y-8">
       <header>
-        <SectionLabel>الإدارة</SectionLabel>
-        <h1 className="text-3xl font-semibold tracking-wide">الرسائل</h1>
+        <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
+          الإدارة
+        </p>
+        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-fg">
+          الرسائل
+        </h1>
         <p className="mt-2 text-sm text-fg/55">
           رسائل العملاء الواردة من نموذج التواصل — اقرأها وغيّر حالتها.
         </p>

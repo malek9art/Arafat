@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowDown, Camera } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 
 import { cardImageUrl } from "@/lib/images";
 import { Button } from "@/components/ui/primitives";
@@ -25,54 +25,68 @@ export function Hero({
     if (!hasImages) return;
     const timer = setInterval(() => {
       setActive((prev) => (prev + 1) % heroImages.length);
-    }, 5000);
+    }, 6000);
     return () => clearInterval(timer);
   }, [hasImages, heroImages.length]);
 
   return (
-    <section className="relative flex min-h-[78vh] items-center overflow-hidden bg-ink-950">
-      {hasImages && (
+    <section className="relative flex min-h-[100svh] items-end overflow-hidden bg-ink-950">
+      {/* خلفية الصورة الكاملة (أو خلفية تحريرية عندما لا توجد صور) */}
+      {hasImages ? (
         <div className="absolute inset-0">
           {heroImages.map((path, i) => (
             <img
               key={path}
-              src={cardImageUrl(path, 1800)}
+              src={cardImageUrl(path, 2000)}
               alt=""
               aria-hidden
               loading={i === 0 ? "eager" : "lazy"}
-              decoding={i === 0 ? "async" : "async"}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+              decoding="async"
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ease-out ${
                 i === active ? "opacity-100" : "opacity-0"
               } ${i === 0 ? "animate-slow-zoom" : ""}`}
             />
           ))}
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/45 to-ink-950/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/55 to-ink-950/35" />
+          <div className="absolute inset-0 bg-ink-950/15" />
         </div>
+      ) : (
+        <div className="absolute inset-0 grain bg-ink-950" />
       )}
 
-      <div className="container-luxe relative z-10 py-20">
-        <div className="max-w-3xl animate-fade-up">
-          <div className="mb-6 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-accent/50 text-accent">
-              <Camera className="h-4 w-4" />
+      {/* سطر وسيط تحريري في الأعلى */}
+      <div className="container-luxe relative z-10 flex items-center justify-between gap-4 pt-28">
+        <div className="flex items-center gap-3 text-white/55">
+          <span className="h-px w-10 bg-white/30" />
+          <span className="text-2xs font-medium uppercase tracking-[0.35em]">
+            مصور فوتوغرافي
+          </span>
+        </div>
+        {hasImages && (
+          <div className="flex items-center gap-3">
+            <span className="text-2xs font-medium uppercase tracking-[0.35em] text-white/45">
+              أعمال مختارة
             </span>
-            <span className="text-2xs uppercase tracking-[0.35em] text-white/60">
-              مصور فوتوغرافي
-            </span>
+            <span className="h-px w-10 bg-white/20" />
           </div>
+        )}
+      </div>
 
-          <h1 className="text-4xl font-semibold leading-[1.15] tracking-wide text-white sm:text-5xl md:text-6xl">
+      {/* كتلة النص التحريرية (أسفل، غير متناظرة) */}
+      <div className="container-luxe relative z-10 w-full pb-16 pt-32 sm:pb-20 md:pt-40">
+        <div className="max-w-4xl animate-fade-up">
+          <h1 className="font-display text-5xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-[5.5rem]">
             {title}
           </h1>
 
           {tagline && (
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
+            <p className="mt-8 max-w-xl text-lg leading-relaxed tracking-normal text-white/80 sm:text-xl">
               {tagline}
             </p>
           )}
 
           {subtitle && (
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/55">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed tracking-normal text-white/55 sm:text-base">
               {subtitle}
             </p>
           )}
@@ -87,7 +101,7 @@ export function Hero({
               <Button
                 size="lg"
                 variant="outline"
-                className="border-white/30 text-white hover:border-white/70"
+                className="border-white/30 text-white hover:border-white/70 hover:bg-white/5"
               >
                 حجز جلسة تصوير
               </Button>
@@ -96,25 +110,29 @@ export function Hero({
         </div>
       </div>
 
+      {/* مؤشر التمرير */}
       <a
         href="#latest"
         aria-label="التمرير لأسفل"
-        className="absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-white/50 transition hover:text-white sm:flex"
+        className="absolute bottom-7 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-white/45 transition hover:text-white sm:flex"
       >
-        <span className="text-2xs uppercase tracking-[0.3em]">تمرير</span>
-        <ArrowDown className="h-4 w-4 animate-bounce" />
+        <span className="text-2xs uppercase tracking-[0.35em]">تمرير</span>
+        <span className="flex h-9 w-5 items-start justify-center rounded-full border border-white/30 p-1">
+          <ArrowDown className="h-3 w-3 animate-bounce" />
+        </span>
       </a>
 
+      {/* مؤشرات الصور (دوائر أنيقة) */}
       {hasImages && (
-        <div className="absolute bottom-8 right-8 z-10 hidden gap-2 sm:flex">
+        <div className="absolute bottom-7 right-7 z-10 hidden items-center gap-2 sm:flex">
           {heroImages.map((_, i) => (
             <button
               key={i}
               type="button"
               aria-label={`الصورة ${i + 1}`}
               onClick={() => setActive(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === active ? "w-8 bg-accent" : "w-1.5 bg-white/40"
+              className={`rounded-full transition-all duration-300 ${
+                i === active ? "h-1 w-9 bg-accent" : "h-1 w-2 bg-white/40"
               }`}
             />
           ))}

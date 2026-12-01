@@ -11,88 +11,104 @@ export function Footer({
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-fg/10 bg-bg/40">
-      <div className="container-luxe py-14">
-        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-xs">
-            <p className="text-2xl font-semibold tracking-wide">
+    <footer className="border-t border-fg/12 bg-bg">
+      <div className="container-luxe py-16 sm:py-20">
+        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
+          {/* الهوية */}
+          <div className="flex flex-col gap-5">
+            <Link href="/" className="font-display text-2xl font-semibold tracking-tight transition-colors hover:text-accent">
               {profile?.full_name ?? "عرفات المقرعي"}
+            </Link>
+            <p className="max-w-xs text-sm leading-relaxed text-fg/50">
+              {profile?.tagline ||
+                "مصور فوتوغرافي يختزل الضوء واللحظة في صور تبقى أثرًا طويلًا."}
             </p>
-            <p className="mt-2 text-sm text-fg/55">
-              {profile?.professional_title ?? "مصور فوتوغرافي"}
+            <p className="text-2xs font-medium uppercase tracking-widest text-fg/35">
+              Photographer · Jeddah
             </p>
-            {profile?.tagline && (
-              <p className="mt-4 text-sm leading-relaxed text-fg/50">
-                {profile.tagline}
-              </p>
-            )}
           </div>
 
-          <div className="flex flex-col gap-4 sm:items-end">
-            <div>
-              <p className="mb-3 text-2xs uppercase tracking-[0.3em] text-fg/45">
-                روابط التواصل
-              </p>
-              <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                {socialLinks.map((link) => (
-                  <li key={link.id}>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-fg/65 transition hover:text-accent"
-                    >
-                      {link.platform}
-                    </a>
-                  </li>
-                ))}
-                <li>
+          {/* التنقل */}
+          <div className="flex flex-col gap-4">
+            <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
+              تصفح
+            </p>
+            <ul className="flex flex-col gap-3">
+              {[
+                { href: "/", label: "الرئيسية" },
+                { href: "/portfolio", label: "الأعمال" },
+                { href: "/about", label: "عن المصور" },
+                { href: "/contact", label: "تواصل" },
+              ].map((link) => (
+                <li key={link.href}>
                   <Link
-                    href="/contact"
-                    className="text-sm text-fg/65 transition hover:text-accent"
+                    href={link.href}
+                    className="text-sm text-fg/60 transition-colors hover:text-accent"
                   >
-                    تواصل مباشر
+                    {link.label}
                   </Link>
                 </li>
-                {profile?.whatsapp_url && (
-                  <li>
-                    <a
-                      href={profile.whatsapp_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-fg/65 transition hover:text-accent"
-                    >
-                      واتساب
-                    </a>
-                  </li>
-                )}
-              </ul>
-            </div>
+              ))}
+            </ul>
+          </div>
 
-            <div className="text-sm text-fg/50">
+          {/* التواصل */}
+          <div className="flex flex-col gap-4">
+            <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
+              روابط التواصل
+            </p>
+            <ul className="flex flex-col gap-3">
+              {socialLinks.map((link) => (
+                <li key={link.id}>
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-underline text-sm text-fg/60 transition-colors hover:text-accent"
+                  >
+                    {link.platform}
+                  </a>
+                </li>
+              ))}
+              {profile?.whatsapp_url && (
+                <li>
+                  <a
+                    href={profile.whatsapp_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-underline text-sm text-fg/60 transition-colors hover:text-accent"
+                  >
+                    واتساب
+                  </a>
+                </li>
+              )}
               {profile?.contact_email && (
-                <a
-                  href={`mailto:${profile.contact_email}`}
-                  className="block transition hover:text-accent"
-                >
-                  {profile.contact_email}
-                </a>
+                <li>
+                  <a
+                    href={`mailto:${profile.contact_email}`}
+                    className="link-underline text-sm text-fg/60 transition-colors hover:text-accent"
+                  >
+                    {profile.contact_email}
+                  </a>
+                </li>
               )}
               {profile?.contact_phone && (
-                <a
-                  href={`tel:${profile.contact_phone}`}
-                  className="block transition hover:text-accent"
-                >
-                  {profile.contact_phone}
-                </a>
+                <li>
+                  <a
+                    href={`tel:${profile.contact_phone}`}
+                    className="link-underline text-sm text-fg/60 transition-colors hover:text-accent"
+                  >
+                    {profile.contact_phone}
+                  </a>
+                </li>
               )}
-            </div>
+            </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-fg/10 pt-6 text-xs text-fg/45 md:flex-row md:items-center md:justify-between">
+        <div className="mt-14 flex flex-col gap-3 border-t border-fg/12 pt-7 text-xs text-fg/40 md:flex-row md:items-center md:justify-between">
           <p>© {year} {profile?.full_name ?? "عرفات المقرعي"}. جميع الحقوق محفوظة.</p>
-          <p>صُمّم بعناية للاحتفاء بفن الصورة.</p>
+          <p className="font-display tracking-wide">صُمّم للاحتفاء بفن الصورة.</p>
         </div>
       </div>
     </footer>

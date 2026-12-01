@@ -171,7 +171,7 @@ export function ProjectForm({ project, categories }: ProjectFormProps) {
       )}
 
       <div className="flex items-center gap-4">
-        <Button type="submit" variant="primary" size="lg" disabled={loading}>
+        <Button type="submit" variant="solid" size="lg" disabled={loading}>
           {loading ? (
             "جارٍ الحفظ..."
           ) : (

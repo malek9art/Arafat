@@ -51,7 +51,7 @@ export function ContactForm({ profileEmail }: { profileEmail?: string | null }) 
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div className="w-full">
       {status === "success" && (
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5 text-emerald-700 dark:text-emerald-400">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />

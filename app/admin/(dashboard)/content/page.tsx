@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { SiteSettingsForm } from "@/components/admin/SiteSettingsForm";
 import { CategoryManager } from "@/components/admin/CategoryManager";
 import { SocialLinksManager } from "@/components/admin/SocialLinksManager";
-import { SectionLabel } from "@/components/ui/primitives";
 import { getProfile, getCategories, getSocialLinks } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 
@@ -22,8 +21,10 @@ export default async function AdminContentPage() {
 
   if (!profile) {
     return (
-      <div>
-        <h1 className="text-3xl font-semibold tracking-wide">محتوى الموقع</h1>
+      <div className="mx-auto max-w-3xl">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">
+          محتوى الموقع
+        </h1>
         <p className="mt-2 text-sm text-fg/55">
           لم يتم العثور على بيانات الموقع. تأكد من تشغيل سكربت الإعداد
           (npm run db:setup).
@@ -33,32 +34,42 @@ export default async function AdminContentPage() {
   }
 
   return (
-    <div className="space-y-12">
+    <div className="mx-auto max-w-3xl space-y-12">
       <header>
-        <SectionLabel>الإدارة</SectionLabel>
-        <h1 className="text-3xl font-semibold tracking-wide">محتوى الموقع</h1>
+        <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
+          الإدارة
+        </p>
+        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-fg">
+          محتوى الموقع
+        </h1>
         <p className="mt-2 text-sm text-fg/55">
-          عدّل الهوية، النصوص، التصنيفات، والروابط الاجتماعية — كل التغييرات
-          تظهر فورًا على الموقع.
+          عدّل الهوية، النصوص، التصنيفات، والروابط الاجتماعية — كل التغييرات تظهر
+          فورًا على الموقع.
         </p>
       </header>
 
-      <section className="rounded-2xl border border-fg/10 bg-bg/50 p-6 sm:p-8">
+      <section className="rounded-2xl border border-fg/12 bg-bg/40 p-6 sm:p-8">
         <SiteSettingsForm profile={profile} />
       </section>
 
       <section className="space-y-6">
         <div>
-          <SectionLabel>التصنيفات</SectionLabel>
-          <h2 className="text-2xl font-medium tracking-wide">تصنيفات الأعمال</h2>
+          <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
+            التصنيفات
+          </p>
+          <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">
+            تصنيفات الأعمال
+          </h2>
         </div>
         <CategoryManager categories={categories} />
       </section>
 
       <section className="space-y-6">
         <div>
-          <SectionLabel>الروابط</SectionLabel>
-          <h2 className="text-2xl font-medium tracking-wide">
+          <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
+            الروابط
+          </p>
+          <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">
             روابط التواصل الاجتماعي
           </h2>
         </div>
