@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
   Environment,
-  ContactShadows,
   Float,
   Html,
   useGLTF,
@@ -67,11 +66,10 @@ function LoadingIndicator() {
 }
 
 /**
- * الكاميرا ثلاثية الأبعاد بأسلوب احترافي وعصري.
+ * الكاميرا ثلاثية الأبعاد كعنصر عائم متوهّج (عصري واحترافي).
  * - إضاءة احترافية (ضوء أساسي + كهرمريّ + تيل + أرجواني كحواف).
  * - Environment لانعكاسات معدنية واقعية.
- * - دوران تلقائي + رفع خفيف (Float) + ظل تماس أرضي.
- * - قرص توهّج كهرمريّ ناعم أسفل الكاميرا.
+ * - دوران تلقائي + رفع خفيف (Float) + هالة توهّج خلفها (بدون قاعدة أرضية).
  * - يُلغى التحريك عند تقليل الحركة، والخلفية شفافة لتظهر shader خلفها.
  */
 export function Camera3D() {
@@ -131,26 +129,26 @@ export function Camera3D() {
         ) : (
           <Float
             speed={2}
-            rotationIntensity={0.15}
-            floatIntensity={0.6}
-            floatingRange={[-0.12, 0.12]}
+            rotationIntensity={0.2}
+            floatIntensity={0.75}
+            floatingRange={[-0.16, 0.16]}
           >
             <CameraModel reduced={reduced} />
           </Float>
         )}
 
-        {/* قرص توهّج كهرمريّ ناعم */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.0, 0]}>
-          <circleGeometry args={[2.4, 64]} />
+        {/* هالة توهّج خلف الكاميرا (كعنصر عائم راقي، بدون قاعدة أرضية) */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.55, -0.4]}>
+          <circleGeometry args={[2.7, 64]} />
           <meshBasicMaterial
             color="#ffa84d"
             transparent
-            opacity={0.1}
+            opacity={0.12}
             depthWrite={false}
           />
         </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.98, 0]}>
-          <circleGeometry args={[1.3, 64]} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.5, -0.4]}>
+          <circleGeometry args={[1.6, 64]} />
           <meshBasicMaterial
             color="#66ebd6"
             transparent
@@ -158,16 +156,6 @@ export function Camera3D() {
             depthWrite={false}
           />
         </mesh>
-
-        {/* ظل تماس أرضي لتثبيت الكاميرا بصريًا */}
-        <ContactShadows
-          position={[0, -0.95, 0]}
-          opacity={0.45}
-          scale={10}
-          blur={2.4}
-          far={4.2}
-          color="#030712"
-        />
 
         {/* انعكاسات معدنية واقعية */}
         <Environment preset="city" />
