@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {
   Clapperboard,
   ArrowRight,
@@ -11,36 +12,55 @@ import {
 
 import { WinterShader } from "./WinterShader";
 
+// يُحمّل الكاميرا ثلاثية الأبعاد ديناميكيًا (خدمة جانب العميل فقط) لتجنب SSR.
+const Camera3D = dynamic(
+  () => import("./Camera3D").then((m) => m.Camera3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="h-10 w-10 animate-spin rounded-full border-2 border-white/15 border-t-[#ffa84d]" />
+      </div>
+    ),
+  }
+);
+
 /**
  * Hero احترافي عالٍ لرحلة التصوير الفوتوغرافي في ليل شتاء "كالدفيك".
- * - يُعبّر عن **الإيفنت** (الرحلة/الحدث): ملصق الحدث، العنوان، سطر داعم،
- *   وشريط معلومات (المكان، التواريخ، الحرارة، المقاعد).
- * - يُعبّر عن **BTS** (ما وراء الكواليس): شارة BTS، زر "Behind the scenes"،
- *   والسطر الداعم الذي يربط الحدث بالخلف.
- * خلفية shader WebGL (إسقاط CSS عند غياب WebGL، وإطار واحد عند تقليل الحركة).
+ * - يُعبّر عن **الإيفنت**: ملصق الحدث، العنوان، سطر داعم، وشريط معلومات.
+ * - يُعبّر عن **BTS**: شارة BTS، زر "Behind the scenes"، والسطر الداعم.
+ * - يضم **الكاميرا ثلاثية الأبعاد** كعنصر محوري عصري:
+ *   على الكمبيوتر يظهر في الجهة اليمنى عموديًا، وعلى الجوال يظهر كخلفية
+ *   عائمة خلف النص. خلفية shader WebGL تظل ظاهرة من جميع الجهات.
  */
 export function WinterHero() {
   return (
-    <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#030712]">
+    <section className="relative min-h-[100svh] w-full overflow-hidden bg-[#030712]">
       {/* خلفية shader (WebGL أو إسقاط CSS) */}
       <WinterShader />
 
-      {/* ستار تعتيم احترافي لضمان وضوح النص فوق shader */}
+      {/* ستار تعتيم احترافي — مركزي على الجوال، متدرج نحو اليسار على الكمبيوتر */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 72% 58% at 50% 46%, rgba(3,7,18,0.74), rgba(3,7,18,0.16) 60%, transparent 82%)",
+            "radial-gradient(ellipse 80% 62% at 50% 46%, rgba(3,7,18,0.78), rgba(3,7,18,0.28) 58%, transparent 82%)",
         }}
       />
+      <div className="pointer-events-none absolute inset-0 lg:bg-[linear-gradient(90deg,rgba(3,7,18,0.86)_0%,rgba(3,7,18,0.45)_38%,rgba(3,7,18,0)_62%)]" />
       {/* تدرج سفلي لدعم وضوح شريط المعلومات */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#030712]/85 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#030712]/90 to-transparent" />
 
-      {/* المحتوى المركّز — ترتيب متدرّج احترافي */}
-      <div className="relative z-10 flex w-full flex-col items-center gap-7 px-4 py-24 text-center sm:gap-8 sm:px-8">
+      {/* الكاميرا ثلاثية الأبعاد — خلفية عائمة على الجوال، عمود يميني على الكمبيوتر */}
+      <div className="pointer-events-none absolute inset-0 z-0 lg:static lg:z-10 lg:inset-auto lg:right-0 lg:top-0 lg:h-full lg:w-[52%] lg:pointer-events-auto">
+        <Camera3D />
+      </div>
+
+      {/* المحتوى (الإيفنت + BTS) — مركز على الجوال، أيسر على الكمبيوتر */}
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-7 px-4 py-28 text-center lg:absolute lg:inset-0 lg:left-0 lg:top-0 lg:mx-0 lg:max-w-none lg:flex lg:items-center lg:justify-start lg:px-14 lg:py-0 lg:text-start">
         {/* ملصق الإيفنت */}
         <div
-          className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 backdrop-blur-md animate-fade-in"
+          className="inline-flex animate-fade-in items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 backdrop-blur-md"
           style={{ animationDelay: "0.05s" }}
         >
           <span className="relative flex h-2 w-2">
@@ -55,7 +75,7 @@ export function WinterHero() {
 
         {/* شارة BTS — ما وراء الكواليس */}
         <div
-          className="inline-flex items-center gap-2 rounded-full border border-[#66ebd6]/30 bg-[#66ebd6]/5 px-4 py-1.5 backdrop-blur-md animate-fade-in"
+          className="inline-flex animate-fade-in items-center gap-2 rounded-full border border-[#66ebd6]/30 bg-[#66ebd6]/5 px-4 py-1.5 backdrop-blur-md"
           style={{ animationDelay: "0.15s" }}
         >
           <Clapperboard className="h-3.5 w-3.5 text-[#66ebd6]" />
@@ -65,16 +85,10 @@ export function WinterHero() {
           <span className="text-xs text-white/55">Behind the scenes</span>
         </div>
 
-        {/* العنوان — سطر واحد حتى 90px */}
+        {/* العنوان — يتدفّق طبيعيًا (سطر واحد على الجوال) */}
         <h1
-          className="font-display w-full animate-fade-up font-semibold leading-[1.05] tracking-[-0.02em] text-white"
-          style={{
-            fontSize: "clamp(0.95rem, 4.2vw, 5.625rem)",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textWrap: "nowrap",
-            animationDelay: "0.25s",
-          }}
+          className="font-display max-w-2xl animate-fade-up font-semibold leading-[1.06] tracking-[-0.02em] text-white"
+          style={{ fontSize: "clamp(2rem, 5vw, 3.25rem)", animationDelay: "0.25s" }}
         >
           Where the{" "}
           <span className="bg-gradient-to-r from-white via-[#ffa84d] to-[#ff66b3] bg-clip-text text-transparent">
@@ -85,7 +99,7 @@ export function WinterHero() {
 
         {/* سطر داعم يربط الإيفنت بـ BTS */}
         <p
-          className="max-w-2xl animate-fade-up text-base leading-relaxed text-white/72 sm:text-lg"
+          className="max-w-xl animate-fade-up text-base leading-relaxed text-white/72 sm:text-lg"
           style={{ animationDelay: "0.4s" }}
         >
           A limited winter expedition into Kaldvik&apos;s frozen night — join the
@@ -95,7 +109,7 @@ export function WinterHero() {
 
         {/* الزرين: انضمام الإيفنت + دخول BTS */}
         <div
-          className="flex flex-wrap items-center justify-center gap-4 pt-1 animate-fade-up"
+          className="flex flex-wrap items-center gap-4 pt-1 animate-fade-up"
           style={{ animationDelay: "0.5s" }}
         >
           <a
@@ -116,7 +130,7 @@ export function WinterHero() {
 
         {/* شريط معلومات الإيفنت — احترافي */}
         <div
-          className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/55 animate-fade-up"
+          className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/55 animate-fade-up"
           style={{ animationDelay: "0.6s" }}
         >
           <span className="inline-flex items-center gap-1.5">
