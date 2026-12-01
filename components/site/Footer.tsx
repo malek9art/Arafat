@@ -10,8 +10,36 @@ export function Footer({
 }) {
   const year = new Date().getFullYear();
 
+  const marqueeWords = [
+    "تصوير فوتوغرافي",
+    "الضوء واللحظة",
+    "Portraits",
+    "حكايات بصرية",
+    "Editorial",
+    "جدة، السعودية",
+  ];
+
   return (
     <footer className="border-t border-fg/12 bg-bg">
+      {/* شريط كلمات متحركة تحريري */}
+      <div className="overflow-hidden border-b border-fg/12 py-5">
+        <div className="flex w-max animate-marquee items-center gap-10 whitespace-nowrap">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex items-center gap-10">
+              {marqueeWords.map((word) => (
+                <span
+                  key={word + dup}
+                  className="flex items-center gap-10 font-display text-sm font-medium tracking-wide text-fg/45"
+                >
+                  {word}
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent/50" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="container-luxe py-16 sm:py-20">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
           {/* الهوية */}

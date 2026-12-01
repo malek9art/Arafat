@@ -118,9 +118,10 @@ export function Lightbox({
         onClick={(e) => e.stopPropagation()}
       >
         <img
+          key={index}
           src={fullImageUrl(current.storage_path)}
           alt={current.alt || current.title || ""}
-          className="max-h-[72vh] max-w-[92vw] rounded-lg object-contain shadow-2xl animate-fade-in"
+          className="max-h-[72vh] max-w-[92vw] rounded-lg object-contain shadow-2xl animate-fade-up"
         />
         <figcaption className="flex w-full max-w-2xl items-start justify-between gap-6 px-2 text-center">
           <div className="min-w-0 text-start sm:text-center">

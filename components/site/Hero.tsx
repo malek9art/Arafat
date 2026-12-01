@@ -74,24 +74,36 @@ export function Hero({
 
       {/* كتلة النص التحريرية (أسفل، غير متناظرة) */}
       <div className="container-luxe relative z-10 w-full pb-16 pt-32 sm:pb-20 md:pt-40">
-        <div className="max-w-4xl animate-fade-up">
-          <h1 className="font-display text-5xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-[5.5rem]">
+        <div className="max-w-4xl">
+          <h1
+            className="font-display text-5xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-[5.5rem] animate-fade-up"
+            style={{ animationDelay: "0.1s" }}
+          >
             {title}
           </h1>
 
           {tagline && (
-            <p className="mt-8 max-w-xl text-lg leading-relaxed tracking-normal text-white/80 sm:text-xl">
+            <p
+              className="mt-8 max-w-xl text-lg leading-relaxed tracking-normal text-white/80 sm:text-xl animate-fade-up"
+              style={{ animationDelay: "0.35s" }}
+            >
               {tagline}
             </p>
           )}
 
           {subtitle && (
-            <p className="mt-4 max-w-xl text-sm leading-relaxed tracking-normal text-white/55 sm:text-base">
+            <p
+              className="mt-4 max-w-xl text-sm leading-relaxed tracking-normal text-white/55 sm:text-base animate-fade-up"
+              style={{ animationDelay: "0.5s" }}
+            >
               {subtitle}
             </p>
           )}
 
-          <div className="mt-10 flex flex-wrap items-center gap-4">
+          <div
+            className="mt-10 flex flex-wrap items-center gap-4 animate-fade-up"
+            style={{ animationDelay: "0.65s" }}
+          >
             <Link href="/portfolio">
               <Button size="lg" variant="gold">
                 استعراض الأعمال

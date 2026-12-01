@@ -24,7 +24,7 @@ export function FeaturedProject({
       {/* الصورة الكبيرة */}
       <Link
         href={`/portfolio/${project.slug}`}
-        className="relative block overflow-hidden rounded-3xl bg-fg/[0.03]"
+        className="border-gradient group relative block overflow-hidden rounded-3xl bg-fg/[0.03] transition-all duration-500 ease-out hover:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.5)]"
       >
         {cover ? (
           <>

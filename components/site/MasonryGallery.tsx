@@ -45,7 +45,7 @@ export function MasonryGallery({
             key={img.id}
             type="button"
             onClick={() => setLightboxIndex(i)}
-            className="group relative block w-full overflow-hidden rounded-xl bg-fg/[0.03] text-left"
+            className="group relative block w-full overflow-hidden rounded-xl bg-fg/[0.03] text-left transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.45)]"
             aria-label={`عرض ${img.title || "الصورة"}`}
           >
             <img

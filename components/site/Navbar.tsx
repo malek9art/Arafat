@@ -112,7 +112,7 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
 
       {/* القائمة على الجوال */}
       {open && (
-        <div className="border-t border-fg/12 bg-bg/95 backdrop-blur-xl md:hidden">
+        <div className="animate-slide-down border-t border-fg/12 bg-bg/95 backdrop-blur-xl md:hidden">
           <div className="container-luxe flex flex-col gap-1 py-5">
             {links.map((link) => (
               <Link

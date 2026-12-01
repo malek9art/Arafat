@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { MasonryGallery } from "./MasonryGallery";
+import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
 import type { ProjectImage } from "@/lib/types";
 
@@ -98,8 +99,9 @@ export function PortfolioGallery({
       ) : (
         byProject.map((project, i) => (
           <section key={project.slug}>
-            {/* رأس تحريري للمشروع */}
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+            <Reveal variant="up">
+              {/* رأس تحريري للمشروع */}
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
               <div className="flex items-baseline gap-5">
                 <span className="font-display text-sm text-accent">
                   {String(i + 1).padStart(2, "0")}
@@ -122,7 +124,8 @@ export function PortfolioGallery({
                     عرض المشروع
                   </Link>
               </div>
-            </div>
+              </div>
+            </Reveal>
             <MasonryGallery images={project.images} />
           </section>
         ))

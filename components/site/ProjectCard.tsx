@@ -31,7 +31,7 @@ export function ProjectCard({
   return (
     <Link
       href={`/portfolio/${project.slug}`}
-      className="group relative block overflow-hidden rounded-2xl bg-fg/[0.03]"
+      className="group relative block overflow-hidden rounded-2xl bg-fg/[0.03] transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)] border-gradient"
     >
       {cover ? (
         <div className="relative overflow-hidden">
@@ -40,9 +40,9 @@ export function ProjectCard({
             alt={project.title}
             loading="lazy"
             decoding="async"
-            className={`${imageClass} w-full object-cover transition duration-[900ms] ease-out group-hover:scale-[1.04]`}
+            className={`${imageClass} w-full object-cover transition duration-[900ms] ease-out group-hover:scale-[1.05]`}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/10 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/10 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-95" />
         </div>
       ) : (
         <div className={`flex ${imageClass} w-full items-center justify-center bg-fg/[0.04]`}>

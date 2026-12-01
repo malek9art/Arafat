@@ -4,6 +4,7 @@ import "./globals.css";
 
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
+import { ScrollProgress } from "@/components/site/ScrollProgress";
 import { getProfile, getSocialLinks } from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 
@@ -47,7 +48,7 @@ export default async function RootLayout({
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
-        {/* خط ثمانية (Thmanyah) من Google Fonts — مرخّص ومتوافق مع الويب */}
+        {/* خط IBM Plex Sans Arabic من Google Fonts — خط عربيّ احترافي مرخّص */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -55,7 +56,7 @@ export default async function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Thmanyah:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
           rel="stylesheet"
         />
         {/* الوضع الداكن كوضع افتراضي، بدون توهج عند التحميل */}
@@ -72,6 +73,7 @@ export default async function RootLayout({
         >
           الذهاب إلى المحتوى
         </a>
+        <ScrollProgress />
         <Navbar siteName={profile?.full_name ?? "عرفات المقرعي"} />
         <main id="main" className="min-h-[70vh]">
           {children}
