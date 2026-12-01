@@ -41,8 +41,8 @@ function CameraModel({ reduced }: { reduced: boolean }) {
   });
 
   return (
-    <group ref={spin} rotation={[0.16, 0, 0.1]}>
-      <group scale={22}>
+    <group ref={spin} rotation={[0.12, 0, 0.12]}>
+      <group scale={20} position={[0, 0.15, 0]}>
         <primitive object={scene} dispose={null} />
       </group>
     </group>
@@ -87,7 +87,7 @@ export function Camera3D() {
         powerPreference: "high-performance",
         preserveDrawingBuffer: false,
       }}
-      camera={{ position: [0, 0.4, 7.4], fov: 35 }}
+      camera={{ position: [0, 0.3, 6.2], fov: 35 }}
       style={{ background: "transparent" }}
     >
       <Suspense fallback={<LoadingIndicator />}>
@@ -140,8 +140,8 @@ export function Camera3D() {
         )}
 
         {/* قرص توهّج كهرمريّ ناعم */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.4, 0]}>
-          <circleGeometry args={[2.6, 64]} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.0, 0]}>
+          <circleGeometry args={[2.4, 64]} />
           <meshBasicMaterial
             color="#ffa84d"
             transparent
@@ -149,8 +149,8 @@ export function Camera3D() {
             depthWrite={false}
           />
         </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.38, 0]}>
-          <circleGeometry args={[1.5, 64]} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.98, 0]}>
+          <circleGeometry args={[1.3, 64]} />
           <meshBasicMaterial
             color="#66ebd6"
             transparent
@@ -161,10 +161,10 @@ export function Camera3D() {
 
         {/* ظل تماس أرضي لتثبيت الكاميرا بصريًا */}
         <ContactShadows
-          position={[0, -1.35, 0]}
+          position={[0, -0.95, 0]}
           opacity={0.45}
-          scale={11}
-          blur={2.6}
+          scale={10}
+          blur={2.4}
           far={4.2}
           color="#030712"
         />
