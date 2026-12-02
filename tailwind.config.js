@@ -148,6 +148,27 @@ const config = {
         "spin-slow": {
           to: { transform: "rotate(360deg)" },
         },
+        /* ── أنميشنات سينمائية تحريري (هيرو جديد) ── */
+        "line-reveal": {
+          "0%": { opacity: "0", transform: "translateY(115%)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        "spotlight-breathe": {
+          "0%, 100%": { opacity: "0.85", transform: "scale(1)" },
+          "50%": { opacity: "1", transform: "scale(1.06)" },
+        },
+        "float-in": {
+          "0%": { opacity: "0", transform: "translateY(40px) scale(0.92)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
+        "draw-line": {
+          "0%": { transform: "scaleX(0)" },
+          "100%": { transform: "scaleX(1)" },
+        },
+        "shimmer-sweep": {
+          "0%": { transform: "translateX(-130%)" },
+          "100%": { transform: "translateX(130%)" },
+        },
       },
       animation: {
         "fade-up": "fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both",
@@ -161,6 +182,11 @@ const config = {
         shimmer: "shimmer 2.5s linear infinite",
         "pulse-soft": "pulse-soft 3s ease-in-out infinite",
         "spin-slow": "spin-slow 18s linear infinite",
+        "line-reveal": "line-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "spotlight-breathe": "spotlight-breathe 7s ease-in-out infinite",
+        "float-in": "float-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "draw-line": "draw-line 1.4s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "shimmer-sweep": "shimmer-sweep 4s ease-in-out infinite",
       },
     },
   },
