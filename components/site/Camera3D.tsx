@@ -27,21 +27,21 @@ function useReducedMotion() {
   return reduced;
 }
 
-/** نموذج الكاميرا المحمّل من GLB، مع دوران تلقائي ورفع خفيف. */
+/** نموذج الكاميرا المحمّل من GLB، مع دوران تلقائي بطيء ورفع خفيف. */
 function CameraModel({ reduced }: { reduced: boolean }) {
   const { scene } = useGLTF(MODEL_URL);
   const spin = React.useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
-    // دوران تدريجي حول المحور الرأسي (يُلغى عند تقليل الحركة)
+    // دوران تدريجي بطيء حول المحور الرأسي (يُلغى عند تقليل الحركة)
     if (spin.current && !reduced) {
-      spin.current.rotation.y += delta * 0.28;
+      spin.current.rotation.y += delta * 0.18;
     }
   });
 
   return (
-    <group ref={spin} rotation={[0.12, 0, 0.12]}>
-      <group scale={20} position={[0, 0.15, 0]}>
+    <group ref={spin} rotation={[0.1, 0, 0.14]}>
+      <group scale={20} position={[0, 0.18, 0]}>
         <primitive object={scene} dispose={null} />
       </group>
     </group>
@@ -66,10 +66,10 @@ function LoadingIndicator() {
 }
 
 /**
- * الكاميرا ثلاثية الأبعاد كعنصر عائم متوهّج (عصري واحترافي).
- * - إضاءة احترافية (ضوء أساسي + كهرمريّ + تيل + أرجواني كحواف).
+ * الكاميرا ثلاثية الأبعاد على «ركيزة مضاءة» (cinematic spotlight stage).
+ * - إضاءة سينمائية (ضوء أساسي دافئ + كهرمريّ + تيل + أرجواني كحواف).
  * - Environment لانعكاسات معدنية واقعية.
- * - دوران تلقائي + رفع خفيف (Float) + هالة توهّج خلفها (بدون قاعدة أرضية).
+ * - دوران تلقائي بطيء + رفع خفيف (Float) + هالة توهّج خلفها (بدون قاعدة أرضية).
  * - يُلغى التحريك عند تقليل الحركة، والخلفية شفافة لتظهر shader خلفها.
  */
 export function Camera3D() {
@@ -123,15 +123,15 @@ export function Camera3D() {
           decay={2}
         />
 
-        {/* الكاميرا برفع خفيف ودوران (أو ثابت عند تقليل الحركة) */}
+        {/* الكاميرا برفع خفيف ودوران بطيء (أو ثابت عند تقليل الحركة) */}
         {reduced ? (
           <CameraModel reduced={reduced} />
         ) : (
           <Float
-            speed={2}
-            rotationIntensity={0.2}
-            floatIntensity={0.75}
-            floatingRange={[-0.16, 0.16]}
+            speed={1.6}
+            rotationIntensity={0.12}
+            floatIntensity={0.55}
+            floatingRange={[-0.1, 0.1]}
           >
             <CameraModel reduced={reduced} />
           </Float>
