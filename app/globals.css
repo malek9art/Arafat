@@ -3,24 +3,24 @@
 @tailwind utilities;
 
 /* ============================================================
-   Design Tokens — ليل شتوي (فاتح = نهار ثلجي / داكن = ليل شتوي)
+   Design Tokens — سينمائي: حبر داكن محايد + كهرماني دافئ
+   (الداكن هو الافتراضي؛ الفاتح = ورق محايد دافئ لقراءة مريحة)
    ============================================================ */
 :root {
-  /* الألوان بصيغة RGB لتمكين معدّلات التعتيم */
-  --bg-rgb: 232 238 246;       /* نهار ثلجي بارد #e8eef6 */
-  --fg-rgb: 14 28 54;          /* أزرق ليل #0e1c36 */
-  --muted-rgb: 74 90 114;      /* رمادي بارد #4a5a72 */
-  --accent-rgb: 255 168 77;    /* كهرمريّ صوديوم #ffa84d */
-  --accent-light-rgb: 255 196 136;
-  --accent-dark-rgb: 204 136 56;
-  /* توهّجات الشواخير الضوئية */
+  /* الوضع الفاتح — تباينات مُتحقَّق منها لمعيار WCAG AA */
+  --bg-rgb: 245 242 237;       /* ورق محايد دافئ #f5f2ed */
+  --fg-rgb: 17 19 24;          /* حبر #111318 */
+  --muted-rgb: 82 86 96;       /* رمادي محايد #525660 */
+  --accent-rgb: 158 82 0;      /* كهرماني داكن #9e5200 — تباين ≥ 4.8:1 على الخلفية */
+  --accent-light-rgb: 184 100 10;
+  --accent-dark-rgb: 128 66 0;
+  --on-accent-rgb: 255 255 255; /* نص فوق خلفية التمييز */
   --glow-teal-rgb: 102 235 214;
   --glow-magenta-rgb: 255 102 179;
 
-  /* قيم مباشرة للاستعمال في CSS البحت */
-  --bg: #e8eef6;
-  --fg: #0e1c36;
-  --accent: #ffa84d;
+  --bg: #f5f2ed;
+  --fg: #111318;
+  --accent: #9e5200;
 }
 
 html {
@@ -35,22 +35,22 @@ body {
   color: var(--fg);
   font-feature-settings: "kern", "liga", "calt";
   font-weight: 400;
-  -webkit-font-variation-settings: "opsz" 14;
 }
 
-/* الوضع الداكن: ليل شتوي عميق */
+/* الوضع الداكن (الافتراضي): حبر سينمائي عميق */
 .dark {
-  --bg-rgb: 5 10 24;           /* أزرق ليل عميق #050a18 */
-  --fg-rgb: 234 240 250;       /* ثلج #eaf0fa */
-  --muted-rgb: 138 154 181;    /* أزرق بارد #8a9ab5 */
-  --accent-rgb: 255 168 77;    /* كهرمريّ #ffa84d */
+  --bg-rgb: 8 9 12;            /* حبر #08090c */
+  --fg-rgb: 240 237 232;       /* عاجي #f0ede8 */
+  --muted-rgb: 160 160 168;    /* رمادي #a0a0a8 */
+  --accent-rgb: 255 168 77;    /* كهرماني #ffa84d — تباين ≈ 10:1 على الخلفية */
   --accent-light-rgb: 255 196 136;
   --accent-dark-rgb: 204 136 56;
+  --on-accent-rgb: 8 9 12;
   --glow-teal-rgb: 102 235 214;
   --glow-magenta-rgb: 255 102 179;
 
-  --bg: #050a18;
-  --fg: #eaf0fa;
+  --bg: #08090c;
+  --fg: #f0ede8;
   --accent: #ffa84d;
 }
 
@@ -60,6 +60,13 @@ body {
 * {
   -webkit-text-orientation: none;
   text-orientation: mixed;
+}
+
+/* حالة التركيز المرئية لدعم وصولية لوحة المفاتيح (WCAG 2.2) */
+:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb));
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 ::selection {
@@ -101,11 +108,9 @@ body {
    تمويج خفيف جدًا للخلفيات (يُستخدم بحذر)
    ============================================================ */
 .grain {
-  background-image: radial-gradient(
-    rgb(var(--muted-rgb) / 0.05) 1px,
-    transparent 1px
-  );
-  background-size: 5px 5px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
 }
 
 /* ============================================================
@@ -142,10 +147,10 @@ body {
 
   /* مدخلات موحّدة أنيقة */
   .input-base {
-    @apply w-full rounded-lg border border-fg/15 bg-transparent px-4 py-3 text-sm text-fg outline-none transition placeholder:text-fg/35 focus:border-accent/60 focus:ring-1 focus:ring-accent/30;
+    @apply w-full rounded-lg border border-fg/15 bg-transparent px-4 py-3 text-sm text-fg outline-none transition placeholder:text-fg/50 focus:border-accent/60 focus:ring-1 focus:ring-accent/30;
   }
   .label-base {
-    @apply mb-2 block text-xs font-medium tracking-wide text-fg/55;
+    @apply mb-2 block text-xs font-medium tracking-wide text-fg/70;
   }
 
   /* حواف hairline رفيعة وأنيقة */
@@ -323,4 +328,27 @@ body {
 /* توهّج كهرمريّ ناعم للعناصر البارزة (يستخدم بحذر) */
 .glow-amber {
   box-shadow: 0 0 28px -8px rgb(var(--accent-rgb) / 0.55);
+}
+
+/* تعتيم حواف سينمائي (Vignette) لإبراز الصورة المركزية */
+.vignette {
+  background: radial-gradient(
+    120% 120% at 50% 38%,
+    transparent 52%,
+    rgba(4, 5, 8, 0.6) 100%
+  );
+}
+
+/* ظل نص ناعم للعناوين فوق الصور */
+.text-shadow-soft {
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================
+   الطباعة العربية: التباعد بين الحروف يكسر اتصالها — يُلغى في العربية
+   (يبقى فعّالًا في الواجهة الإنجليزية)
+   ============================================================ */
+html[lang="ar"] [class*="tracking-w"],
+html[lang="ar"] [class*="tracking-["] {
+  letter-spacing: 0 !important;
 }

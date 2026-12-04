@@ -8,6 +8,9 @@ import { isSupabaseConfigured } from "@/lib/supabase/server";
 
 export const metadata = {
   title: "الأعمال",
+  description:
+    "معرض أعمال عرفات المقرعي: صور فعاليات وكواليس واحتفالات ومؤتمرات، قابلة للتصفية والعرض بملء الشاشة.",
+  alternates: { canonical: "/portfolio" },
 };
 
 export default async function PortfolioPage({
@@ -27,7 +30,7 @@ export default async function PortfolioPage({
     <div className="container-luxe pt-16 sm:pt-24">
       <Reveal>
         <header className="mb-16 max-w-3xl sm:mb-20">
-          <SectionHeading index="01" kicker="المعرض" title="أعمال فوتوغرافية" />
+          <SectionHeading as="h1" index="01" kicker="المعرض" title="أعمال فوتوغرافية" />
           <p className="mt-6 text-lg leading-[1.9] tracking-normal text-fg/60">
             مجموعة منتقاة من الصور والمشاريع الفوتوغرافية. اضغط على أي صورة لعرضها
             بجودة عالية والتنقل بينها بسلاسة.

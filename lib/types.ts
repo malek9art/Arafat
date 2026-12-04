@@ -68,6 +68,8 @@ export interface ContactMessage {
   email: string;
   phone: string | null;
   service_type: string | null;
+  event_date?: string | null;
+  event_location?: string | null;
   message: string;
   status: MessageStatus;
   ip_address: string | null;

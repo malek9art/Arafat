@@ -6,19 +6,22 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 import { ThemeToggle } from "./ThemeToggle";
+import { LanguageToggle } from "./LanguageToggle";
+import { useI18n } from "./i18n";
 import { cn } from "@/lib/utils";
-
-const links = [
-  { href: "/", label: "الرئيسية" },
-  { href: "/portfolio", label: "الأعمال" },
-  { href: "/about", label: "عن المصور" },
-  { href: "/contact", label: "تواصل" },
-];
 
 export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: string }) {
   const pathname = usePathname();
+  const { t } = useI18n();
   const [open, setOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
+
+  const links = [
+    { href: "/", label: t("nav.home") },
+    { href: "/portfolio", label: t("nav.work") },
+    { href: "/about", label: t("nav.about") },
+    { href: "/contact", label: t("nav.contact") },
+  ];
 
   React.useEffect(() => {
     setOpen(false);
@@ -41,18 +44,18 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
       )}
     >
       <nav className="container-luxe flex h-[4.5rem] items-center justify-between gap-6 md:h-20">
-        {/* الكلمة البصرية (Wordmark) */}
+        {/* الكلمة البصرية */}
         <Link
           href="/"
           className="group flex items-center gap-3"
-          aria-label={`الانتقال إلى الصفحة الرئيسية لـ ${siteName}`}
+          aria-label={`${t("nav.home")} — ${siteName}`}
         >
           <span className="font-display text-lg font-semibold tracking-tight transition-colors group-hover:text-accent">
             {siteName}
           </span>
           <span className="hidden h-4 w-px bg-fg/20 sm:block" />
-          <span className="hidden text-2xs font-medium uppercase tracking-widest text-fg/45 sm:block">
-            Photographer
+          <span className="hidden text-2xs font-medium uppercase tracking-widest text-fg/65 sm:block">
+            {t("hero.kicker")}
           </span>
         </Link>
 
@@ -67,9 +70,10 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative rounded-full px-5 py-2 text-sm tracking-wide transition-colors duration-300",
-                  active ? "text-fg" : "text-fg/55 hover:text-fg"
+                  active ? "text-fg" : "text-fg/65 hover:text-fg"
                 )}
               >
                 {link.label}
@@ -90,20 +94,17 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
             href="/contact"
             className="hidden rounded-full bg-fg px-6 py-2.5 text-sm font-medium text-bg transition-all duration-300 hover:opacity-90 md:inline-flex"
           >
-            حجز جلسة
+            {t("nav.book")}
           </Link>
+          <LanguageToggle />
           <ThemeToggle />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            aria-label="فتح القائمة"
+            aria-label={open ? t("nav.closeMenu") : t("nav.menu")}
             aria-expanded={open}
-            className={cn(
-              "inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors md:hidden",
-              scrolled
-                ? "border-fg/20 text-fg/70"
-                : "border-white/25 text-white/80"
-            )}
+            aria-controls="mobile-menu"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-fg/20 text-fg/80 transition-colors hover:border-fg/40 hover:text-fg md:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -112,7 +113,7 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
 
       {/* القائمة على الجوال */}
       {open && (
-        <div className="animate-slide-down border-t border-fg/12 bg-bg/95 backdrop-blur-xl md:hidden">
+        <div id="mobile-menu" className="animate-slide-down border-t border-fg/12 bg-bg/95 backdrop-blur-xl md:hidden">
           <div className="container-luxe flex flex-col gap-1 py-5">
             {links.map((link) => (
               <Link
@@ -127,7 +128,7 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
               href="/contact"
               className="mt-2 rounded-lg bg-fg px-4 py-3.5 text-center text-base font-medium text-bg"
             >
-              حجز جلسة تصوير
+              {t("nav.book")}
             </Link>
           </div>
         </div>

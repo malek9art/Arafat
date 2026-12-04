@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { cardImageUrl } from "@/lib/images";
+import { cardImageUrl, imageSrcSet } from "@/lib/images";
 import { formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/primitives";
 import type { Category, Project } from "@/lib/types";
@@ -37,6 +37,8 @@ export function ProjectCard({
         <div className="relative overflow-hidden">
           <img
             src={cardImageUrl(cover, variant === "compact" ? 700 : 1100)}
+            srcSet={imageSrcSet(cover)}
+            sizes="(max-width: 640px) 100vw, 50vw"
             alt={project.title}
             loading="lazy"
             decoding="async"
@@ -46,7 +48,7 @@ export function ProjectCard({
         </div>
       ) : (
         <div className={`flex ${imageClass} w-full items-center justify-center bg-fg/[0.04]`}>
-          <span className="text-2xs uppercase tracking-[0.3em] text-fg/35">
+          <span className="text-2xs uppercase tracking-[0.3em] text-fg/65">
             لا توجد صورة غلاف
           </span>
         </div>
@@ -62,7 +64,7 @@ export function ProjectCard({
           {project.title}
         </h3>
         {variant !== "compact" && (
-          <p className="mt-2 text-sm text-white/55">
+          <p className="mt-2 text-sm text-white/65">
             {project.project_date ? formatDate(project.project_date) : "تصوير فوتوغرافي"}
           </p>
         )}

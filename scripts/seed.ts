@@ -52,18 +52,17 @@ async function main() {
   }
 
   // التصنيفات
+  // التصنيفات تطابق تخصصات المصور الأربعة؛ المعرّفات (slug) لاتينية صريحة
+  // لأن توليدها من الاسم العربي كان يُنتج قيمًا فارغة ومتكررة.
   const categories = [
-    "تصوير شخصي",
-    "تصوير أزياء",
-    "تصوير حفلات",
-    "تصوير سفر",
-    "تصوير معمار",
-    "تصوير طعام",
+    { name: "فعاليات", slug: "events" },
+    { name: "كواليس", slug: "bts" },
+    { name: "احتفالات", slug: "celebrations" },
+    { name: "مؤتمرات", slug: "conferences" },
   ];
   let count = 0;
   for (let i = 0; i < categories.length; i++) {
-    const name = categories[i];
-    const slug = name.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
+    const { name, slug } = categories[i];
     const res = await api("/rest/v1/categories", {
       method: "POST",
       headers: { Prefer: "return=representation" },

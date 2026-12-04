@@ -47,6 +47,12 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
     ...(message.service_type
       ? [{ label: "نوع الخدمة", value: message.service_type }]
       : []),
+    ...(message.event_date
+      ? [{ label: "تاريخ المناسبة", value: message.event_date }]
+      : []),
+    ...(message.event_location
+      ? [{ label: "موقع المناسبة", value: message.event_location }]
+      : []),
     {
       label: "تاريخ الرسالة",
       value: new Date(message.created_at).toLocaleString("ar-SA"),

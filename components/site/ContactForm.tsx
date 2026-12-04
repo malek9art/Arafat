@@ -5,18 +5,13 @@ import { Send, CheckCircle2, AlertCircle } from "lucide-react";
 
 import { Button, Input, Label, Textarea, Select } from "@/components/ui/primitives";
 import { sendContactMessage } from "@/lib/actions/messages";
+import { useI18n } from "./i18n";
 
-const SERVICES = [
-  "جلسات تصوير شخصية",
-  "تصوير أزياء",
-  "تصوير حفلات وأفراح",
-  "تصوير منتجات وشركات",
-  "تصوير طعام",
-  "تصوير سفر",
-  "أخرى",
-];
+const EVENT_TYPES = ["events", "bts", "celebrations", "conferences", "other"] as const;
 
-export function ContactForm({ profileEmail }: { profileEmail?: string | null }) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function ContactForm(_props: { profileEmail?: string | null }) {
+  const { t } = useI18n();
   const [status, setStatus] = React.useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
@@ -40,12 +35,12 @@ export function ContactForm({ profileEmail }: { profileEmail?: string | null }) 
         e.currentTarget.reset();
       } else {
         setStatus("error");
-        setErrorMsg(result.error || "حدث خطأ. جرّب مرة أخرى.");
+        setErrorMsg(result.error || t("form.errorGeneric"));
       }
     } catch (err) {
       setStatus("error");
       setErrorMsg(
-        err instanceof Error ? err.message : "حدث خطأ غير متوقع. جرّب مرة أخرى."
+        err instanceof Error ? err.message : t("form.errorGeneric")
       );
     }
   };
@@ -53,19 +48,19 @@ export function ContactForm({ profileEmail }: { profileEmail?: string | null }) 
   return (
     <div className="w-full">
       {status === "success" && (
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5 text-emerald-700 dark:text-emerald-400">
+        <div role="status" className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5 text-emerald-700 dark:text-emerald-400">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
-            <p className="font-medium">تم إرسال رسالتك بنجاح.</p>
+            <p className="font-medium">{t("form.successTitle")}</p>
             <p className="mt-1 text-sm text-emerald-700/70 dark:text-emerald-400/70">
-              شكرًا لتواصلك، وسأقوم بالرد عليك في أقرب وقت ممكن.
+              {t("form.successBody")}
             </p>
           </div>
         </div>
       )}
 
       {status === "error" && (
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 p-5 text-red-600 dark:text-red-400">
+        <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 p-5 text-red-600 dark:text-red-400">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
           <p className="text-sm">{errorMsg}</p>
         </div>
@@ -86,72 +81,90 @@ export function ContactForm({ profileEmail }: { profileEmail?: string | null }) 
 
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
-            <Label htmlFor="name">الاسم</Label>
-            <Input id="name" name="name" required placeholder="اسمك الكامل" />
+            <Label htmlFor="name">{t("form.name")}</Label>
+            <Input id="name" name="name" required autoComplete="name" placeholder="اسمك الكامل" />
           </div>
           <div>
-            <Label htmlFor="email">البريد الإلكتروني</Label>
+            <Label htmlFor="email">{t("form.email")}</Label>
             <Input
               id="email"
               name="email"
               type="email"
               required
+              autoComplete="email"
+              dir="ltr"
               placeholder="you@example.com"
-              defaultValue={profileEmail ?? ""}
             />
           </div>
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
-            <Label htmlFor="phone">رقم الهاتف</Label>
+            <Label htmlFor="phone">{t("form.phone")}</Label>
             <Input
               id="phone"
               name="phone"
               type="tel"
+              required
+              inputMode="tel"
+              autoComplete="tel"
+              dir="ltr"
               placeholder="05xxxxxxxx"
             />
           </div>
           <div>
-            <Label htmlFor="service_type">نوع الخدمة</Label>
+            <Label htmlFor="service_type">{t("form.eventType")}</Label>
             <Select id="service_type" name="service_type" defaultValue="">
               <option value="" disabled>
-                اختر نوع الخدمة
+                {t("form.eventTypePlaceholder")}
               </option>
-              {SERVICES.map((s) => (
+              {EVENT_TYPES.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {t(`et.${s}`)}
                 </option>
               ))}
             </Select>
           </div>
         </div>
 
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="event_date">{t("form.date")}</Label>
+            <Input id="event_date" name="event_date" type="date" />
+          </div>
+          <div>
+            <Label htmlFor="event_location">{t("form.location")}</Label>
+            <Input
+              id="event_location"
+              name="event_location"
+              placeholder="المدينة / المكان"
+            />
+          </div>
+        </div>
+
         <div>
-          <Label htmlFor="message">الرسالة</Label>
+          <Label htmlFor="message">{t("form.message")}</Label>
           <Textarea
             id="message"
             name="message"
             required
             rows={5}
-            placeholder="أخبرني عن تفاصيل جلسة التصوير التي ترغب بها..."
+            placeholder={t("form.messagePlaceholder")}
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" size="lg" disabled={status === "loading"}>
             {status === "loading" ? (
-              <>جارٍ الإرسال...</>
+              <>{t("form.sending")}</>
             ) : (
               <>
                 <Send className="h-4 w-4" />
-                إرسال الرسالة
+                {t("form.submit")}
               </>
             )}
           </Button>
-          <span className="text-xs text-fg/45">
-            شرط الخصوصية: بياناتك تبقى سرية وتُستخدم للتواصل فقط.
-          </span>
+          <span className="text-xs text-fg/65">{t("form.privacy")}</span>
         </div>
       </form>
     </div>

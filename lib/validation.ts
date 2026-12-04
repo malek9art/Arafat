@@ -4,8 +4,15 @@ import { z } from "zod";
 export const contactSchema = z.object({
   name: z.string().trim().min(2, "يرجى إدخال اسم قصير").max(80),
   email: z.string().trim().email("بريد إلكتروني غير صحيح").max(120),
-  phone: z.string().trim().min(5, "رقم الهاتف غير صحيح").max(30).optional().or(z.literal("")),
+  phone: z.string().trim().min(5, "يرجى إدخال رقم تواصل صحيح").max(30),
   service_type: z.string().trim().max(60).optional().or(z.literal("")),
+  event_date: z
+    .string()
+    .trim()
+    .refine((v) => !v || !Number.isNaN(Date.parse(v)), "تاريخ غير صحيح")
+    .optional()
+    .or(z.literal("")),
+  event_location: z.string().trim().max(160).optional().or(z.literal("")),
   message: z.string().trim().min(10, "الرسالة قصيرة جدًا").max(2000),
   // حماية من الرسائل المزعجة: يجب أن يبقى هذا الحقل فارغًا
   website: z.string().optional().default(""),

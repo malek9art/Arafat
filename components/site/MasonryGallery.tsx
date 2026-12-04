@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { Lightbox, toLightboxImages, type LightboxImage } from "./Lightbox";
-import { cardImageUrl, aspectRatio } from "@/lib/images";
+import { cardImageUrl, imageSrcSet, aspectRatio } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import type { ProjectImage } from "@/lib/types";
 
@@ -26,7 +26,7 @@ export function MasonryGallery({
             {emptyTitle}
           </p>
           {emptyDescription && (
-            <p className="mt-3 text-sm leading-relaxed text-fg/50">
+            <p className="mt-3 text-sm leading-relaxed text-fg/65">
               {emptyDescription}
             </p>
           )}
@@ -50,6 +50,8 @@ export function MasonryGallery({
           >
             <img
               src={cardImageUrl(img.storage_path, 900)}
+              srcSet={imageSrcSet(img.storage_path)}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               alt={img.alt_text || img.title || ""}
               width={img.width ?? undefined}
               height={img.height ?? undefined}
@@ -69,7 +71,7 @@ export function MasonryGallery({
                   {img.title || "صورة"}
                 </p>
               )}
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 backdrop-blur-sm transition group-hover:border-accent group-hover:bg-accent group-hover:text-ink-950">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 backdrop-blur-sm transition group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent">
                 <svg
                   width="15"
                   height="15"

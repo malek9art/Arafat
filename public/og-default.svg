@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <radialGradient id="bg" cx="72%" cy="20%" r="90%">
+      <stop offset="0%" stop-color="#1a1712"/>
+      <stop offset="55%" stop-color="#0d0e12"/>
+      <stop offset="100%" stop-color="#060709"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffa84d" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffa84d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="980" cy="120" r="420" fill="url(#glow)"/>
+  <g transform="translate(840,250)" stroke="#ffa84d" stroke-width="6" fill="none" opacity="0.9">
+    <circle cx="120" cy="120" r="120"/>
+    <circle cx="120" cy="120" r="46" fill="#ffa84d" stroke="none"/>
+    <g stroke-width="5" stroke-linecap="round">
+      <line x1="120" y1="0" x2="120" y2="74"/>
+      <line x1="240" y1="120" x2="166" y2="120"/>
+      <line x1="120" y1="240" x2="120" y2="166"/>
+      <line x1="0" y1="120" x2="74" y2="120"/>
+      <line x1="205" y1="35" x2="152" y2="88"/>
+      <line x1="205" y1="205" x2="152" y2="152"/>
+      <line x1="35" y1="205" x2="88" y2="152"/>
+      <line x1="35" y1="35" x2="88" y2="88"/>
+    </g>
+  </g>
+  <g transform="translate(96,210)">
+    <text x="0" y="0" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="34" font-weight="600" fill="#ffa84d">مصور فوتوغرافي</text>
+    <text x="0" y="86" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="86" font-weight="700" fill="#ffffff">عرفات المقرعي</text>
+    <text x="0" y="150" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="30" fill="#cbd5e1">فعاليات · كواليس · احتفالات · مؤتمرات</text>
+  </g>
+  <rect x="0" y="588" width="1200" height="42" fill="#ffa84d" opacity="0.9"/>
+</svg>
