@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { actionErrorMessage } from "@/lib/client-image";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 
@@ -65,7 +66,7 @@ export function ProjectForm({ project, categories }: ProjectFormProps) {
         await createProject(fd);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "حدث خطأ. جرّب مرة أخرى.");
+      setError(actionErrorMessage(err, "حدث خطأ. جرّب مرة أخرى."));
       setLoading(false);
     }
   };

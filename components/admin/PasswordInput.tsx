@@ -8,8 +8,12 @@ import { cn } from "@/lib/utils";
 /** حقل كلمة مرور مع زر إظهار/إخفاء يمكن الوصول إليه بلوحة المفاتيح */
 export function PasswordInput({
   className,
+  toggleClassName,
   ...props
-}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">) {
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> & {
+  /** لون زر الإظهار — يُضبط صراحة ليبقى ظاهرًا على الخلفيات الداكنة والفاتحة */
+  toggleClassName?: string;
+}) {
   const [visible, setVisible] = React.useState(false);
   return (
     <div className="relative">
@@ -24,9 +28,13 @@ export function PasswordInput({
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
         aria-pressed={visible}
-        className="absolute inset-y-0 left-0 flex w-12 items-center justify-center rounded-l-lg text-current opacity-50 transition hover:opacity-90 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        title={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+        className={cn(
+          "absolute inset-y-0 left-0 flex w-12 items-center justify-center rounded-l-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+          toggleClassName ?? "text-fg/55 hover:text-fg"
+        )}
       >
-        {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+        {visible ? <EyeOff className="h-[18px] w-[18px]" aria-hidden /> : <Eye className="h-[18px] w-[18px]" aria-hidden />}
       </button>
     </div>
   );

@@ -72,3 +72,18 @@ export const profileSchema = z.object({
   hero_images: z.array(z.string().trim().max(200)).max(12).default([]),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
+
+/* ------------------------- رأي عميل ------------------------- */
+export const testimonialSchema = z.object({
+  name: z.string().trim().min(2, "يرجى كتابة اسمك (حرفان على الأقل).").max(80, "الاسم طويل جدًا."),
+  event_type: z.string().trim().max(60).optional().or(z.literal("")),
+  rating: z.coerce.number().int().min(1, "اختر التقييم.").max(5),
+  message: z
+    .string()
+    .trim()
+    .min(10, "اكتب رأيك في 10 أحرف على الأقل.")
+    .max(1200, "الرأي طويل جدًا (الحد 1200 حرف)."),
+  // حماية من الرسائل المزعجة: يجب أن يبقى فارغًا
+  website: z.string().optional().default(""),
+});
+export type TestimonialInput = z.infer<typeof testimonialSchema>;

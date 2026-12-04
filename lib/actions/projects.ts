@@ -137,6 +137,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 async function optimizeImage(buffer: Buffer) {
   const sharp = (await import("sharp")).default;
   return sharp(buffer, { failOn: "none" })
+    .rotate() // تطبيق اتجاه EXIF قبل إزالة البيانات الوصفية
     .resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
     .jpeg({ quality: 82, progressive: true })
     .toBuffer();

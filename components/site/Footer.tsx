@@ -4,6 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 
 import { useI18n } from "./i18n";
+import { SocialIcon } from "./SocialIcon";
+import { platformMeta } from "@/lib/social";
 import type { Profile, SocialLink } from "@/lib/types";
 
 export function Footer({
@@ -13,7 +15,7 @@ export function Footer({
   profile: Profile | null;
   socialLinks: SocialLink[];
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const year = new Date().getFullYear();
 
   const specialties = [
@@ -91,18 +93,22 @@ export function Footer({
               {t("footer.social")}
             </p>
             <ul className="flex flex-col gap-3">
-              {socialLinks.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-underline text-sm text-fg/60 transition-colors hover:text-accent"
-                  >
-                    {link.platform}
-                  </a>
-                </li>
-              ))}
+              {socialLinks.map((link) => {
+                const meta = platformMeta(link.platform, link.url);
+                return (
+                  <li key={link.id}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2.5 text-sm text-fg/60 transition-colors hover:text-accent"
+                    >
+                      <SocialIcon platform={meta.key} className="h-4 w-4 shrink-0" />
+                      <span className="link-underline">{locale === "en" ? meta.label : meta.labelAr}</span>
+                    </a>
+                  </li>
+                );
+              })}
               {profile?.whatsapp_url && (
                 <li>
                   <a

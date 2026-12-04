@@ -7,6 +7,7 @@ import type {
   ProjectImage,
   Profile,
   SocialLink,
+  Testimonial,
 } from "./types";
 import { createServiceClient } from "./supabase/server";
 
@@ -326,6 +327,59 @@ export async function getDashboardStats() {
     totalMessages: messages.length,
     newMessages: messages.filter((m) => m.status === "new").length,
   };
+}
+
+/* ----------------------------------------------------------------
+ * آراء العملاء
+ * ---------------------------------------------------------------- */
+
+const TESTIMONIAL_COLUMNS =
+  "id, name, event_type, rating, message, status, featured, source, approved_at, created_at, updated_at";
+
+/** الآراء المعتمدة للعرض العام (المميّزة أولًا ثم الأحدث) */
+export async function getApprovedTestimonials(limit = 9): Promise<Testimonial[]> {
+  try {
+    const supabase = await createServiceClient();
+    const { data, error } = await supabase
+      .from("testimonials")
+      .select(TESTIMONIAL_COLUMNS)
+      .eq("status", "approved")
+      .order("featured", { ascending: false })
+      .order("approved_at", { ascending: false, nullsFirst: false })
+      .limit(limit);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as Testimonial[];
+  } catch (e) {
+    // الجدول غير موجود بعد أو انقطاع مؤقت — لا نُسقط الصفحة الرئيسية
+    console.error("getApprovedTestimonials:", (e as Error).message);
+    return [];
+  }
+}
+
+export async function getTestimonialsForAdmin(): Promise<Testimonial[]> {
+  const supabase = await createServiceClient();
+  const { data, error } = await supabase
+    .from("testimonials")
+    .select(TESTIMONIAL_COLUMNS)
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.error("getTestimonialsForAdmin:", error.message);
+    return [];
+  }
+  return (data ?? []) as Testimonial[];
+}
+
+export async function getPendingTestimonialsCount(): Promise<number> {
+  try {
+    const supabase = await createServiceClient();
+    const { count } = await supabase
+      .from("testimonials")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending");
+    return count ?? 0;
+  } catch {
+    return 0;
+  }
 }
 
 /** عدد الرسائل الجديدة (لشارة القائمة الجانبية) */

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { actionErrorMessage } from "@/lib/client-image";
 
 import { Button, Card } from "@/components/ui/primitives";
 import { deleteMessage, updateMessageStatus } from "@/lib/actions/messages";
@@ -21,7 +22,7 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
     try {
       await updateMessageStatus(message.id, status);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "حدث خطأ");
+      window.alert(actionErrorMessage(err, "تعذّر إتمام العملية. حاول مرة أخرى."));
     } finally {
       setPending(false);
     }
@@ -34,7 +35,7 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
       await deleteMessage(message.id);
       window.location.href = "/admin/messages";
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "حدث خطأ");
+      window.alert(actionErrorMessage(err, "تعذّر إتمام العملية. حاول مرة أخرى."));
       setPending(false);
     }
   };

@@ -64,7 +64,7 @@ export default async function AdminContentPage() {
         <CategoryManager categories={categories} />
       </section>
 
-      <section className="space-y-6">
+      <section id="social" className="scroll-mt-24 space-y-6">
         <div>
           <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
             الروابط

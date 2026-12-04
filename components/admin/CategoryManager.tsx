@@ -1,34 +1,57 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Trash2, Pencil, X, Check } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Plus, Trash2, Pencil, X, Check, Sparkles, Loader2 } from "lucide-react";
+
+import { actionErrorMessage } from "@/lib/client-image";
 
 import { Button, Input, Label } from "@/components/ui/primitives";
 import {
   createCategory,
   updateCategory,
   deleteCategory,
+  ensureServiceCategories,
 } from "@/lib/actions/content";
 import { slugify } from "@/lib/utils";
 import type { Category } from "@/lib/types";
 
 export function CategoryManager({ categories }: { categories: Category[] }) {
+  const router = useRouter();
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
   const [error, setError] = React.useState("");
+  const [seeding, setSeeding] = React.useState(false);
 
-  const refresh = () => {
-    // إعادة تحميل الصفحة لتحديث القائمة بعد التعديلات
-    setTimeout(() => window.location.reload(), 300);
+  const refresh = () => router.refresh();
+
+  // تصنيفات الخدمات الأربعة التي تعتمد عليها الصفحة الرئيسية
+  const SERVICE_SLUGS = ["events", "bts", "celebrations", "conferences"];
+  const missingServices = SERVICE_SLUGS.filter((s) => !categories.some((c) => c.slug === s));
+
+  const handleSeed = async () => {
+    setSeeding(true);
+    setError("");
+    try {
+      const res = await ensureServiceCategories();
+      if (!res.ok) setError(res.error);
+      refresh();
+    } catch (err) {
+      setError(actionErrorMessage(err, "تعذّر إضافة التصنيفات."));
+    } finally {
+      setSeeding(false);
+    }
   };
 
   const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
+    const form = e.currentTarget;
     try {
-      await createCategory(new FormData(e.currentTarget));
+      await createCategory(new FormData(form));
+      form.reset();
       refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "حدث خطأ");
+      setError(actionErrorMessage(err, "تعذّر إتمام العملية. حاول مرة أخرى."));
     }
   };
 
@@ -48,7 +71,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       setExpandedId(null);
       refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "حدث خطأ");
+      setError(actionErrorMessage(err, "تعذّر إتمام العملية. حاول مرة أخرى."));
     }
   };
 
@@ -64,7 +87,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       await deleteCategory(cat.id);
       refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "حدث خطأ");
+      setError(actionErrorMessage(err, "تعذّر إتمام العملية. حاول مرة أخرى."));
     }
   };
 
@@ -73,6 +96,23 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       {error && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm text-red-600 dark:text-red-400">
           {error}
+        </div>
+      )}
+
+      {missingServices.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-accent/30 bg-accent/[0.06] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-sm">
+            <p className="font-medium text-fg">تصنيفات الخدمات غير مكتملة</p>
+            <p className="mt-1 text-fg/60">
+              قسم «مجالات التصوير» في الصفحة الرئيسية يعرض صور المشاريع من التصنيفات:
+              الفعاليات، الكواليس، الاحتفالات، المؤتمرات. الناقص:{" "}
+              <span dir="ltr">{missingServices.join(", ")}</span>
+            </p>
+          </div>
+          <Button type="button" variant="gold" size="sm" onClick={handleSeed} disabled={seeding} className="shrink-0">
+            {seeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            إضافتها بنقرة
+          </Button>
         </div>
       )}
 
