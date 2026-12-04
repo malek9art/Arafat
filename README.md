@@ -4,7 +4,7 @@
 **Minimalist Luxury / Editorial Photography**، مع معرض أعمال احترافي
 ولوحة تحكم CMS كاملة متصلة بقاعد بيانات حقيقية (Supabase).
 
-- اللغة: العربية — اتجاه **RTL** — خط **ثمانية (Thmanyah)**
+- اللغة: العربية — اتجاه **RTL** — خط **IBM Plex Sans Arabic** (مع مبدّل إنجليزي عند توفّر الترجمة)
 - التقنية: **Next.js 15 (App Router) + React + TypeScript + Tailwind CSS**
 - الخادم: Next.js Server Actions
 - قاعدة البيانات والتخزين: **Supabase (PostgreSQL + Storage + Auth)**

@@ -67,7 +67,7 @@ export function PortfolioGallery({
               "shrink-0 rounded-full border px-5 py-2 text-sm tracking-wide transition-colors",
               !activeCategory
                 ? "border-fg bg-fg text-bg"
-                : "border-fg/15 text-fg/55 hover:border-fg/40"
+                : "border-fg/15 text-fg/65 hover:border-fg/40"
             )}
           >
             الكل
@@ -81,7 +81,7 @@ export function PortfolioGallery({
                 "shrink-0 rounded-full border px-5 py-2 text-sm tracking-wide transition-colors",
                 activeCategory === cat.slug
                   ? "border-fg bg-fg text-bg"
-                  : "border-fg/15 text-fg/55 hover:border-fg/40"
+                  : "border-fg/15 text-fg/65 hover:border-fg/40"
               )}
             >
               {cat.name}
@@ -112,9 +112,9 @@ export function PortfolioGallery({
               </div>
               <div className="flex items-center gap-4">
                 {project.category && (
-                  <span className="text-sm text-fg/45">{project.category}</span>
+                  <span className="text-sm text-fg/65">{project.category}</span>
                 )}
-                <span className="text-sm text-fg/35">
+                <span className="text-sm text-fg/65">
                   {project.images.length} صورة
                 </span>
                 <Link

@@ -11,7 +11,7 @@ export default function NotFound() {
       <h1 className="mt-8 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
         الصفحة غير موجودة
       </h1>
-      <p className="mt-4 max-w-md text-sm leading-relaxed tracking-normal text-fg/55 sm:text-base">
+      <p className="mt-4 max-w-md text-sm leading-relaxed tracking-normal text-fg/65 sm:text-base">
         الرابط الذي تحاول الوصول إليه غير موجود أو تم نقله. عد إلى الصفحة الرئيسية
         لاستكمال التصفح.
       </p>

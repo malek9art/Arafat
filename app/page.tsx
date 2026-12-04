@@ -1,236 +1,149 @@
 import Link from "next/link";
 import { ArrowRight, MessageCircle, Phone } from "lucide-react";
 
-import { WinterHero } from "@/components/site/WinterHero";
-import { FeaturedProject } from "@/components/site/FeaturedProject";
-import { ProjectCard } from "@/components/site/ProjectCard";
-import {
-  Button,
-  SectionHeading,
-  EmptyState,
-} from "@/components/ui/primitives";
+import { PhotographyHero } from "@/components/site/PhotographyHero";
+import { Services, type ServiceKey, type ServiceVisual } from "@/components/site/Services";
+import { T } from "@/components/site/T";
+import { FeaturedGallery } from "@/components/site/FeaturedGallery";
+import { BookingProcess } from "@/components/site/BookingProcess";
+import { Testimonials } from "@/components/site/Testimonials";
+import { SectionHeading } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/Reveal";
-import { getProfile, getPublishedProjects, getCategories } from "@/lib/db";
+import { getProfile, getGalleryImages, getCategories } from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { portraitUrl } from "@/lib/images";
 
 export default async function HomePage() {
-  const [profile, projects, categories] = await Promise.all([
+  const [profile, gallery, categories] = await Promise.all([
     isSupabaseConfigured ? getProfile() : Promise.resolve(null),
-    isSupabaseConfigured ? getPublishedProjects(8) : Promise.resolve([]),
+    isSupabaseConfigured ? getGalleryImages() : Promise.resolve([]),
     isSupabaseConfigured ? getCategories() : Promise.resolve([]),
   ]);
 
-  const [lead, ...rest] = projects;
+  const name = profile?.full_name ?? "عرفات المقرعي";
+  const heroImages = profile?.hero_images ?? [];
+  const portrait = portraitUrl(profile?.portrait_path ?? null);
+  // الصورة الافتراضية أفقية والشخص في يمينها: نقطة تركيز تحافظ على الوجه
+  const portraitFocus = profile?.portrait_path ? "object-center" : "object-[70%_35%]";
+
+  // صورة حقيقية لكل خدمة: أول صورة منشورة في التصنيف المطابق (إن وُجدت)
+  const serviceKeys: ServiceKey[] = ["events", "bts", "celebrations", "conferences"];
+  const visuals: Partial<Record<ServiceKey, ServiceVisual>> = {};
+  for (const key of serviceKeys) {
+    const img = gallery.find((g) => g.project_category_slug === key);
+    if (img) {
+      visuals[key] = {
+        path: img.storage_path,
+        alt: img.alt_text || img.title || img.project_title,
+      };
+    }
+  }
 
   return (
     <>
-      <WinterHero />
+      <PhotographyHero
+        name={name}
+        statement={profile?.hero_subtitle ?? profile?.tagline ?? null}
+        role={profile?.hero_title ?? null}
+        heroImages={heroImages}
+        portrait={portrait}
+      />
 
-      {/* ===== أبرز الأعمال — تركيب تحريري ===== */}
-      <section id="latest" className="container-luxe py-26 sm:py-34">
-        <Reveal>
-          <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading
-              index="01"
-              kicker="أعمال مختارة"
-              title="أحدث المشاريع"
-            />
-            {projects.length > 0 && (
-              <Link
-                href="/portfolio"
-                className="link-underline inline-flex items-center gap-2 text-sm font-medium text-fg"
-              >
-                المعرض الكامل
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
-          </div>
-        </Reveal>
+      {/* ===== الخدمات ===== */}
+      <Services visuals={visuals} />
 
-        {projects.length === 0 ? (
-          <EmptyState
-            title="الأعمال ستظهر هنا"
-            description="عند نشر مشاريعك من لوحة التحكم، ستظهر أحدث أعمالك في هذا القسم بأسلوب تحريري أنيق."
-          />
-        ) : (
-          <div className="space-y-20 lg:space-y-26">
-            {/* المشروع القيادي */}
-            <Reveal>
-              <FeaturedProject
-                project={lead}
-                category={
-                  categories.find((c) => c.id === lead.category_id) ?? null
-                }
-                index="01"
-              />
-            </Reveal>
+      {/* ===== معرض الأعمال المختارة (قابل للتصفية) ===== */}
+      <FeaturedGallery items={gallery} categories={categories} />
 
-            {/* البقية — شبكة تحريرية بأحجام متنوعة */}
-            {rest.length > 0 && (
-                <div className="grid gap-6 md:grid-cols-2">
-                  {rest.slice(0, 4).map((project, i) => (
-                    <Reveal
-                      key={project.id}
-                      variant={i % 2 === 1 ? "left" : "up"}
-                      delay={i * 120}
-                    >
-                      <ProjectCard
-                        project={project}
-                        category={
-                          categories.find((c) => c.id === project.category_id) ??
-                            null
-                        }
-                        variant={i % 2 === 1 ? "wide" : "default"}
-                      />
-                    </Reveal>
-                  ))}
-                </div>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* ===== فلسفة / بيان فني ===== */}
-      <Reveal>
-        <section className="border-y border-fg/12 bg-bg/40">
-          <div className="container-luxe grid gap-12 py-22 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <SectionHeading index="02" kicker="بيان" title="فن الصورة" />
-            </div>
-            <div className="flex flex-col justify-center gap-6">
-              <p className="font-display text-2xl font-semibold leading-[1.7] tracking-tight text-fg sm:text-3xl">
-                {profile?.philosophy ||
-                  "أعمل في عالم التصوير الفوتوغرافي بوصفه فنًا يروي القصص عبر الضوء، مع التركيز على البساطة والتفاصيل التي تترك أثرًا. كل صورة هي محاولة لحفظ لحظة استثنائية كما لو كانت خاصة بك وحدك."}
-              </p>
-              <p className="max-w-xl prose-luxe">
-                {profile?.intro_home ||
-                  "أقدّم جلسات تصوير مخصصة تجمع بين الرؤية الفنية والدقة التقنية، لأصنع صورًا لا تُنسى وتحكي قصتك بأسلوب هادئ واحترافي."}
-              </p>
-              <Link
-                href="/about"
-                className="link-underline inline-flex w-fit items-center gap-2 text-sm font-medium text-fg"
-              >
-                التعرّف على المصور
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-        </section>
-      </Reveal>
-
-      {/* ===== التصنيفات — مؤشر تحريري ===== */}
-      {categories.length > 0 && (
-        <Reveal>
-          <section className="container-luxe py-22 sm:py-26">
-            <SectionHeading
-              index="03"
-              kicker="مجالات"
-              title="تصنيفات الأعمال"
-              className="mb-12"
-            />
-            <div className="grid gap-px overflow-hidden rounded-2xl border border-fg/12 bg-fg/12 sm:grid-cols-2 lg:grid-cols-3">
-              {categories.map((cat, i) => (
-                <Reveal key={cat.id} variant="up" delay={i * 90}>
-                  <Link
-                    href={`/portfolio?category=${cat.slug}`}
-                    className="group flex h-full items-center justify-between gap-4 bg-bg p-7 transition-all duration-300 hover:bg-fg/[0.03]"
-                  >
-                    <div className="flex flex-col gap-1">
-                      <span className="font-display text-lg font-semibold text-fg transition-colors group-hover:text-accent">
-                        {cat.name}
-                      </span>
-                      {cat.description && (
-                        <span className="line-clamp-2 text-xs leading-relaxed text-fg/45">
-                          {cat.description}
-                        </span>
-                      )}
-                    </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-fg/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-accent" />
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-      )}
-
-      {/* ===== نبذة عن المصور ===== */}
+      {/* ===== عن المصور ===== */}
       <section className="container-luxe py-22 sm:py-26">
         <Reveal>
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div className="relative">
               <div className="aspect-[4/5] w-full overflow-hidden rounded-3xl bg-fg/[0.03]">
-                {profile?.portrait_path ? (
-                  <img
-                    src={portraitUrl(profile.portrait_path)}
-                    alt={profile.full_name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src="/images/portrait.jpg"
-                    alt={profile?.full_name ?? "عرفات المقرعي"}
-                    className="h-full w-full object-cover"
-                  />
-                )}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={portrait}
+                  alt={name}
+                  loading="lazy"
+                  decoding="async"
+                  className={`h-full w-full object-cover ${portraitFocus}`}
+                />
               </div>
             </div>
             <div className="flex flex-col gap-6">
-              <SectionHeading index="04" kicker="عن المصور" title="قصة الضوء" />
-              <p className="prose-luxe">
-                {profile?.intro_home ||
-                  "مصور فوتوغرافي يعمل على تحويل اللحظة إلى أثر بصري دائم، عبر تركيزٍ على البساطة والتفاصيل التي تحمل قصصًا صامتة."}
+              <SectionHeading
+                index="03"
+                kicker={undefined}
+                title={<T k="about.title" />}
+              />
+              <p className="text-2xs font-medium uppercase tracking-widest text-accent">
+                <T k="about.kicker" />
               </p>
+              <p className="prose-luxe">
+                {profile?.intro_home || <T k="about.intro" />}
+              </p>
+              {profile?.philosophy && (
+                <blockquote className="border-s-2 border-accent/60 ps-5 text-fg/75">
+                  {profile.philosophy}
+                </blockquote>
+              )}
+              {!profile?.intro_home && !profile?.bio && (
+                <p className="rounded-lg border border-dashed border-fg/20 px-4 py-3 text-xs text-fg/65">
+                  <T k="about.bioNeeded" />
+                </p>
+              )}
               <Link
                 href="/about"
                 className="link-underline inline-flex w-fit items-center gap-2 text-sm font-medium text-fg"
               >
-                معرفة المزيد
-                <ArrowRight className="h-4 w-4" />
+                <T k="about.cta" />
+                <ArrowRight aria-hidden className="h-4 w-4 rtl:rotate-180" />
               </Link>
             </div>
           </div>
         </Reveal>
       </section>
 
+      {/* ===== خطوات الحجز ===== */}
+      <BookingProcess />
+
+      {/* ===== الشهادات (محتوى قيد الإعداد) ===== */}
+      <Testimonials />
+
       {/* ===== دعوة للتواصل ===== */}
       <Reveal>
-        <section className="relative overflow-hidden bg-ink-950">
+        <section className="dark relative overflow-hidden bg-ink-950">
           <div className="grain absolute inset-0 opacity-40" />
+          <div className="vignette absolute inset-0" />
           <div className="container-luxe relative grid gap-10 py-26 text-center sm:py-34 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:text-start">
             <div className="flex flex-col items-center gap-6 lg:items-start">
               <SectionHeading
-                index="05"
-                kicker="دعوة"
-                title="لديك فكرة لجلسة تصوير؟"
-                className="[&_h2]:text-white [&_.text-fg]:text-white/50"
+                index="06"
+                kicker={undefined}
+                title={<T k="cta.title" />}
+                
               />
               <p className="max-w-xl text-base leading-relaxed text-white/65 sm:text-lg">
-                شاركني تفاصيل مشروعك، وسأعود إليك خلال أقصر وقت ممكن لتحويل
-                رؤيتك إلى صورة.
+                <T k="cta.desc" />
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-4 lg:justify-start">
-              <Link href="/contact">
-                <Button size="lg" variant="gold">
-                  حجز جلسة تصوير
-                </Button>
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center rounded-full bg-accent px-8 py-4 text-sm font-medium text-on-accent transition hover:bg-accent-light"
+              >
+                <T k="hero.cta2" />
               </Link>
               {profile?.whatsapp_url && (
                 <a
                   href={profile.whatsapp_url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/30 px-8 py-4 text-sm font-medium text-white transition hover:border-white/70 hover:bg-white/5"
                 >
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="border-white/30 text-white hover:border-white/70 hover:bg-white/5"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    تواصل عبر واتساب
-                  </Button>
+                  <MessageCircle aria-hidden className="h-4 w-4" />
+                  <T k="contact.whatsapp" />
                 </a>
               )}
               {profile?.contact_phone && (
@@ -238,8 +151,8 @@ export default async function HomePage() {
                   href={`tel:${profile.contact_phone}`}
                   className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm text-white/70 transition hover:text-white"
                 >
-                  <Phone className="h-4 w-4" />
-                  {profile.contact_phone}
+                  <Phone aria-hidden className="h-4 w-4" />
+                  <span dir="ltr">{profile.contact_phone}</span>
                 </a>
               )}
             </div>

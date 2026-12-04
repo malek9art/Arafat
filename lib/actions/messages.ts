@@ -33,14 +33,24 @@ function checkRateLimit(key: string): boolean {
 }
 
 export async function sendContactMessage(formData: FormData) {
-  const input = contactSchema.parse({
+  const parsed = contactSchema.safeParse({
     name: (formData.get("name") as string) ?? "",
     email: (formData.get("email") as string) ?? "",
     phone: (formData.get("phone") as string) ?? "",
     service_type: (formData.get("service_type") as string) ?? "",
+    event_date: (formData.get("event_date") as string) ?? "",
+    event_location: (formData.get("event_location") as string) ?? "",
     message: (formData.get("message") as string) ?? "",
     website: (formData.get("website") as string) ?? "",
   });
+  if (!parsed.success) {
+    // رسالة واضحة للزائر بدل خطأ عام (أخطاء الخادم تُخفى في الإنتاج)
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "يرجى مراجعة الحقول المطلوبة.",
+    } as const;
+  }
+  const input = parsed.data;
 
   // حماية من الرسائل المزعجة: حقل الـ honeypot يجب أن يكون فارغًا
   if (input.website) {
@@ -56,15 +66,40 @@ export async function sendContactMessage(formData: FormData) {
   }
 
   const supabase = await createServiceClient();
-  const { error } = await supabase.from("contact_messages").insert({
+  const base = {
     name: input.name,
     email: input.email,
     phone: input.phone || null,
     service_type: input.service_type || null,
     message: input.message,
     ip_address: ip,
+  };
+  let { error } = await supabase.from("contact_messages").insert({
+    ...base,
+    event_date: input.event_date ? input.event_date : null,
+    event_location: input.event_location ? input.event_location : null,
   });
-  if (error) throw new Error(`حفظ الرسالة فشل: ${error.message}`);
+  // توافق رجعي: إن لم تُطبَّق الترحيلة 003 بعد (الأعمدة غير موجودة)،
+  // نحفظ التاريخ والموقع داخل نص الرسالة كي لا يتعطّل نموذج الحجز.
+  if (error && /event_date|event_location|column|PGRST204|42703/i.test(`${error.code} ${error.message}`)) {
+    const extra = [
+      input.event_date ? `تاريخ المناسبة: ${input.event_date}` : "",
+      input.event_location ? `الموقع: ${input.event_location}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    ({ error } = await supabase.from("contact_messages").insert({
+      ...base,
+      message: extra ? `${extra}\n\n${input.message}` : input.message,
+    }));
+  }
+  if (error) {
+    console.error("contact_messages insert failed:", error.message);
+    return {
+      ok: false,
+      error: "تعذّر إرسال الرسالة الآن. جرّب مجددًا أو تواصل مباشرة عبر واتساب أو الهاتف.",
+    } as const;
+  }
 
   revalidatePath("/contact");
   return { ok: true } as const;

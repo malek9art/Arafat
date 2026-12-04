@@ -13,7 +13,7 @@ type ButtonSize = "sm" | "md" | "lg";
 
 const buttonStyles: Record<ButtonVariant, string> = {
   solid: "bg-fg text-bg hover:opacity-90 border border-transparent",
-  gold: "bg-accent text-ink-950 hover:bg-accent-light border border-transparent",
+  gold: "bg-accent text-on-accent hover:bg-accent-light border border-transparent",
   outline:
     "border border-fg/25 text-fg hover:border-fg/60 hover:bg-fg/[0.03] bg-transparent",
   ghost: "text-fg hover:bg-fg/5 bg-transparent border border-transparent",
@@ -175,12 +175,15 @@ export function SectionHeading({
   title,
   align = "start",
   className,
+  as: Heading = "h2",
 }: {
   index?: string | number;
   kicker?: string;
   title: React.ReactNode;
   align?: "start" | "center";
   className?: string;
+  /** مستوى العنوان الدلالي (h1 لعنوان الصفحة الرئيسي) */
+  as?: "h1" | "h2" | "h3";
 }) {
   return (
     <div
@@ -200,14 +203,14 @@ export function SectionHeading({
           <span className="font-display text-sm text-accent">{index}</span>
         )}
         {kicker && (
-          <span className="text-2xs font-medium uppercase tracking-widest text-fg/50">
+          <span className="text-2xs font-medium uppercase tracking-widest text-fg/65">
             {kicker}
           </span>
         )}
       </div>
-      <h2 className="font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl md:text-[2.75rem]">
+      <Heading className="font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl md:text-[2.75rem]">
         {title}
-      </h2>
+      </Heading>
     </div>
   );
 }
@@ -257,7 +260,7 @@ export function EmptyState({
         {title}
       </h3>
       {description && (
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-fg/55">
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-fg/65">
           {description}
         </p>
       )}

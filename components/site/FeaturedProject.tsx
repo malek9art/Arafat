@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { cardImageUrl } from "@/lib/images";
+import { cardImageUrl, imageSrcSet } from "@/lib/images";
 import { formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/primitives";
 import type { Category, Project } from "@/lib/types";
@@ -30,6 +30,8 @@ export function FeaturedProject({
           <>
             <img
               src={cardImageUrl(cover, 1400)}
+              srcSet={imageSrcSet(cover)}
+              sizes="(max-width: 1024px) 100vw, 50vw"
               alt={project.title}
               loading="lazy"
               decoding="async"
@@ -39,7 +41,7 @@ export function FeaturedProject({
           </>
         ) : (
           <div className="flex aspect-[4/5] w-full items-center justify-center bg-fg/[0.04] sm:aspect-[5/4]">
-            <span className="text-2xs uppercase tracking-[0.3em] text-fg/35">
+            <span className="text-2xs uppercase tracking-[0.3em] text-fg/65">
               لا توجد صورة غلاف
             </span>
           </div>
@@ -50,7 +52,7 @@ export function FeaturedProject({
       <div className="flex flex-col gap-5 lg:pb-2">
         <div className="flex items-center gap-4">
           <span className="font-display text-sm text-accent">{index}</span>
-          <span className="text-2xs font-medium uppercase tracking-widest text-fg/45">
+          <span className="text-2xs font-medium uppercase tracking-widest text-fg/65">
             مشروع مختار
           </span>
         </div>
@@ -71,7 +73,7 @@ export function FeaturedProject({
           <p className="prose-luxe max-w-xl">{project.description}</p>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-2 text-sm text-fg/45">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-2 text-sm text-fg/65">
           {project.project_date && (
             <span>{formatDate(project.project_date)}</span>
           )}

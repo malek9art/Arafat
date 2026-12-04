@@ -14,6 +14,9 @@ import { portraitUrl } from "@/lib/images";
 
 export const metadata: Metadata = {
   title: "عن المصور",
+  description:
+    "تعرّف على المصور عرفات المقرعي وأسلوبه الوثائقي في تصوير الفعاليات والكواليس والاحتفالات والمؤتمرات.",
+  alternates: { canonical: "/about" },
 };
 
 export default async function AboutPage() {
@@ -26,7 +29,7 @@ export default async function AboutPage() {
       {/* الترويجة */}
       <Reveal>
         <header className="mb-20 max-w-3xl">
-          <SectionHeading index="01" kicker="عن المصور" title="عرفات المقرعي" />
+          <SectionHeading as="h1" index="01" kicker="عن المصور" title="عرفات المقرعي" />
           <p className="mt-5 text-lg tracking-normal text-accent">
             {profile?.professional_title ?? "مصور فوتوغرافي"}
           </p>
@@ -41,7 +44,7 @@ export default async function AboutPage() {
               <img
                 src={portrait}
                 alt={profile?.full_name ?? "عرفات المقرعي"}
-                className="h-full w-full object-cover"
+                className={`h-full w-full object-cover ${profile?.portrait_path ? "object-center" : "object-[70%_35%]"}`}
               />
             </div>
           </Reveal>
@@ -81,7 +84,7 @@ export default async function AboutPage() {
                     {profile.philosophy}
                   </p>
                 ) : (
-                  <p className="text-fg/50">
+                  <p className="text-fg/65">
                     ستظهر فلسفتك وأسلوبك في التصوير هنا بمجرد إضافتهما من لوحة
                     التحكم.
                   </p>
@@ -164,7 +167,7 @@ export default async function AboutPage() {
 
           {/* CTA */}
           <Reveal>
-            <div className="flex flex-col items-start gap-5 rounded-3xl bg-ink-950 p-8 sm:p-10">
+            <div className="dark flex flex-col items-start gap-5 rounded-3xl bg-ink-950 p-8 sm:p-10">
               <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 هل ترغب بجلسة تصوير؟
               </h2>
@@ -172,7 +175,7 @@ export default async function AboutPage() {
                 أخبرني عن فكرتك، وسأعمل على تحويلها إلى صورة استثنائية.
               </p>
               <Link href="/contact">
-                <span className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-medium text-ink-950 transition hover:bg-accent-light">
+                <span className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-medium text-on-accent transition hover:bg-accent-light">
                   ابدأ مشروعك
                   <ArrowRight className="h-4 w-4" />
                 </span>

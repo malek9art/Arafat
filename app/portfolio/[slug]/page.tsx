@@ -1,3 +1,4 @@
+import { cardImageUrl } from "@/lib/images";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -28,10 +29,14 @@ export async function generateMetadata({
   return {
     title: project.title,
     description: project.description ?? `مشروع تصوير: ${project.title}`,
+    alternates: { canonical: `/portfolio/${slug}` },
     openGraph: {
       title: project.title,
       description: project.description ?? undefined,
       type: "article",
+      ...(project.cover_image_path
+        ? { images: [{ url: cardImageUrl(project.cover_image_path, 1200), alt: project.title }] }
+        : {}),
     },
   };
 }
@@ -65,7 +70,7 @@ export default async function ProjectDetailPage({
           <Reveal>
             <Link
               href="/portfolio"
-              className="mb-10 inline-flex items-center gap-2 text-sm text-fg/50 transition hover:text-accent"
+              className="mb-10 inline-flex items-center gap-2 text-sm text-fg/65 transition hover:text-accent"
             >
               <ArrowRight className="h-4 w-4" />
               رجوع إلى المعرض
@@ -87,7 +92,7 @@ export default async function ProjectDetailPage({
                     {project.description}
                   </p>
                 )}
-                <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-fg/45">
+                <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-fg/65">
                   {project.project_date && (
                     <span className="inline-flex items-center gap-2">
                       <CalendarDays className="h-4 w-4 text-accent" />
@@ -137,9 +142,9 @@ export default async function ProjectDetailPage({
               href={`/portfolio/${siblings.prev.slug}`}
               className="group flex items-center gap-4 bg-bg p-7 transition-colors hover:bg-fg/[0.02] sm:col-span-1"
             >
-              <ArrowRight className="h-5 w-5 shrink-0 text-fg/35 transition group-hover:translate-x-1 group-hover:text-accent" />
+              <ArrowRight className="h-5 w-5 shrink-0 text-fg/65 transition group-hover:translate-x-1 group-hover:text-accent" />
               <div className="min-w-0">
-                <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
+                <p className="text-2xs font-medium uppercase tracking-widest text-fg/65">
                   السابق
                 </p>
                 <p className="mt-1 truncate font-display text-lg font-semibold text-fg transition group-hover:text-accent">
@@ -156,14 +161,14 @@ export default async function ProjectDetailPage({
               className="group flex items-center justify-end gap-4 bg-bg p-7 text-right transition-colors hover:bg-fg/[0.02] sm:col-span-1"
             >
               <div className="min-w-0 text-right">
-                <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
+                <p className="text-2xs font-medium uppercase tracking-widest text-fg/65">
                   التالي
                 </p>
                 <p className="mt-1 truncate font-display text-lg font-semibold text-fg transition group-hover:text-accent">
                   {siblings.next.title}
                 </p>
               </div>
-              <ArrowLeft className="h-5 w-5 shrink-0 text-fg/35 transition group-hover:-translate-x-1 group-hover:text-accent" />
+              <ArrowLeft className="h-5 w-5 shrink-0 text-fg/65 transition group-hover:-translate-x-1 group-hover:text-accent" />
             </Link>
           )}
         </div>
@@ -180,7 +185,7 @@ export default async function ProjectDetailPage({
               align="center"
               className="[&_h2]:text-2xl"
             />
-            <p className="mx-auto mt-4 max-w-xl text-fg/55">
+            <p className="mx-auto mt-4 max-w-xl text-fg/65">
               تواصل معي لتحقيق مشروعك الفوتوغرافي القادم.
             </p>
             <Link href="/contact" className="mt-8 inline-block">
