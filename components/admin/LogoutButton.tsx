@@ -3,7 +3,7 @@
 import * as React from "react";
 import { LogOut } from "lucide-react";
 
-import { logoutAction } from "@/lib/actions/messages";
+import { logoutAction } from "@/lib/actions/auth";
 import { cn } from "@/lib/utils";
 
 export function LogoutButton({

@@ -2,7 +2,8 @@ import * as React from "react";
 import Link from "next/link";
 
 import { AdminNav } from "@/components/admin/AdminNav";
-import { requireAdmin } from "@/lib/auth";
+import { getAdminUser, requireAdmin } from "@/lib/auth";
+import { getNewMessagesCount } from "@/lib/db";
 
 export default async function AdminLayout({
   children,
@@ -10,6 +11,10 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const profile = await requireAdmin();
+  const [user, newMessages] = await Promise.all([
+    getAdminUser(),
+    getNewMessagesCount(),
+  ]);
 
   return (
     <div className="min-h-screen bg-bg">
@@ -29,7 +34,7 @@ export default async function AdminLayout({
       </header>
 
       <div className="flex min-h-screen">
-        <AdminNav />
+        <AdminNav newMessages={newMessages} email={user.email} />
         <main className="min-w-0 flex-1 px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
           {children}
         </main>

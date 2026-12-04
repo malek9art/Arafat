@@ -5,20 +5,72 @@ import {
   MessageSquare,
   Eye,
   ArrowUpRight,
+  CheckCircle2,
+  Circle,
+  Upload,
+  PenSquare,
+  ExternalLink,
+  BellRing,
 } from "lucide-react";
 
 import { Badge, Card } from "@/components/ui/primitives";
-import { getDashboardStats, getRecentActivity } from "@/lib/db";
+import {
+  getCategories,
+  getDashboardStats,
+  getRecentActivity,
+  getSocialLinks,
+} from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { formatDateTime } from "@/lib/utils";
 
 export default async function AdminDashboard() {
-  await requireAdmin();
+  const profile = await requireAdmin();
 
-  const [stats, activity] = await Promise.all([
+  const [stats, activity, categories, socials] = await Promise.all([
     getDashboardStats(),
     getRecentActivity(6),
+    getCategories().catch(() => []),
+    getSocialLinks().catch(() => []),
   ]);
+
+  // قائمة جاهزية الموقع — مبنية على البيانات الفعلية فقط
+  const serviceSlugs = ["events", "bts", "celebrations", "conferences"];
+  const slugs = new Set(categories.map((c) => c.slug));
+  const checklist = [
+    {
+      label: "مشروع منشور واحد على الأقل",
+      done: stats.publishedProjects > 0,
+      href: "/admin/projects/new",
+    },
+    { label: "صور مرفوعة للمعرض", done: stats.totalImages > 0, href: "/admin/images" },
+    {
+      label: "تصنيفات الخدمات الأربعة (events · bts · celebrations · conferences)",
+      done: serviceSlugs.every((s) => slugs.has(s)),
+      href: "/admin/content#categories",
+    },
+    {
+      label: "صور واجهة الصفحة الرئيسية",
+      done: (profile.hero_images?.length ?? 0) > 0,
+      href: "/admin/content",
+    },
+    { label: "الصورة الشخصية", done: Boolean(profile.portrait_path), href: "/admin/content" },
+    { label: "النبذة التعريفية", done: Boolean(profile.bio?.trim()), href: "/admin/content" },
+    {
+      label: "رقم التواصل أو واتساب",
+      done: Boolean(profile.contact_phone || profile.whatsapp_url),
+      href: "/admin/content",
+    },
+    { label: "روابط التواصل الاجتماعي", done: socials.length > 0, href: "/admin/content" },
+  ];
+  const doneCount = checklist.filter((c) => c.done).length;
+  const progress = Math.round((doneCount / checklist.length) * 100);
+
+  const quickActions = [
+    { label: "مشروع جديد", href: "/admin/projects/new", icon: PenSquare },
+    { label: "رفع صور", href: "/admin/images", icon: Upload },
+    { label: "تعديل المحتوى", href: "/admin/content", icon: FolderOpen },
+    { label: "عرض الموقع", href: "/", icon: ExternalLink, external: true },
+  ];
 
   const cards = [
     {
@@ -53,7 +105,7 @@ export default async function AdminDashboard() {
             لوحة المعلومات
           </p>
           <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-            مرحباً
+            مرحبًا{profile.full_name ? `، ${profile.full_name}` : ""}
           </h1>
           <p className="mt-2 text-sm text-fg/55">
             ملخص سريع لحالة الموقع والمحتوى.
@@ -67,6 +119,20 @@ export default async function AdminDashboard() {
           <ArrowUpRight className="h-4 w-4" />
         </Link>
       </header>
+
+      {/* تنبيه الرسائل الجديدة */}
+      {stats.newMessages > 0 && (
+        <Link
+          href="/admin/messages"
+          className="flex items-center justify-between gap-4 rounded-2xl border border-accent/30 bg-accent/10 px-5 py-4 text-sm transition hover:border-accent/60"
+        >
+          <span className="flex items-center gap-3 font-medium text-fg">
+            <BellRing className="h-5 w-5 text-accent" aria-hidden />
+            لديك {stats.newMessages} {stats.newMessages === 1 ? "رسالة جديدة" : "رسائل جديدة"} بانتظار الرد
+          </span>
+          <ArrowUpRight className="h-4 w-4 text-accent" aria-hidden />
+        </Link>
+      )}
 
       {/* الإحصائيات */}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -90,6 +156,70 @@ export default async function AdminDashboard() {
           </Link>
         ))}
       </div>
+
+      {/* إجراءات سريعة */}
+      <nav aria-label="إجراءات سريعة" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {quickActions.map((a) => (
+          <Link
+            key={a.href + a.label}
+            href={a.href}
+            {...(a.external ? { target: "_blank", rel: "noopener" } : {})}
+            className="flex flex-col items-center gap-2 rounded-2xl border border-fg/12 px-3 py-5 text-center text-sm text-fg/80 transition hover:border-accent/40 hover:text-fg"
+          >
+            <a.icon className="h-5 w-5 text-accent" aria-hidden />
+            {a.label}
+          </Link>
+        ))}
+      </nav>
+
+      {/* جاهزية الموقع */}
+      {doneCount < checklist.length && (
+        <Card className="p-6 sm:p-8">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-semibold tracking-tight">
+              جاهزية الموقع
+            </h2>
+            <span className="text-sm text-fg/60">
+              {doneCount} من {checklist.length} مكتملة
+            </span>
+          </div>
+          <p className="mb-5 text-sm text-fg/55">
+            عناصر تحتاج إضافة محتوى حقيقي ليظهر الموقع بأفضل صورة.
+          </p>
+          <div
+            className="mb-6 h-2 overflow-hidden rounded-full bg-fg/10"
+            role="progressbar"
+            aria-valuenow={progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="نسبة جاهزية الموقع"
+          >
+            <div className="h-full rounded-full bg-accent" style={{ width: `${progress}%` }} />
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {checklist.map((item) => (
+              <li key={item.label}>
+                {item.done ? (
+                  <span className="flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-sm text-fg/45">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden />
+                    <span className="line-through decoration-fg/30">{item.label}</span>
+                    <span className="sr-only">(مكتمل)</span>
+                  </span>
+                ) : (
+                  <Link
+                    href={item.href}
+                    className="flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-sm text-fg/85 transition hover:bg-fg/5"
+                  >
+                    <Circle className="mt-0.5 h-4 w-4 shrink-0 text-fg/30" aria-hidden />
+                    <span>{item.label}</span>
+                    <span className="sr-only">(غير مكتمل — اضغط للإضافة)</span>
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {/* أحدث التعديلات */}
       <Card className="p-6 sm:p-8">

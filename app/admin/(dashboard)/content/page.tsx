@@ -52,7 +52,7 @@ export default async function AdminContentPage() {
         <SiteSettingsForm profile={profile} />
       </section>
 
-      <section className="space-y-6">
+      <section id="categories" className="scroll-mt-24 space-y-6">
         <div>
           <p className="text-2xs font-medium uppercase tracking-widest text-fg/40">
             التصنيفات
