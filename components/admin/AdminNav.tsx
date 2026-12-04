@@ -11,6 +11,7 @@ import {
   Settings,
   ExternalLink,
   UserCog,
+  MessageSquareQuote,
   X,
 } from "lucide-react";
 
@@ -22,15 +23,18 @@ const navItems = [
   { href: "/admin/projects", label: "المشاريع", icon: FolderOpen },
   { href: "/admin/images", label: "الصور", icon: Images },
   { href: "/admin/messages", label: "الرسائل", icon: MessageSquare },
+  { href: "/admin/testimonials", label: "آراء العملاء", icon: MessageSquareQuote },
   { href: "/admin/content", label: "محتوى الموقع", icon: Settings },
   { href: "/admin/account", label: "الحساب والأمان", icon: UserCog },
 ];
 
 export function AdminNav({
   newMessages = 0,
+  pendingTestimonials = 0,
   email,
 }: {
   newMessages?: number;
+  pendingTestimonials?: number;
   email?: string | null;
 }) {
   const pathname = usePathname();
@@ -89,14 +93,23 @@ export function AdminNav({
                 )}
               />
               <span className="flex-1">{item.label}</span>
-              {item.href === "/admin/messages" && newMessages > 0 && (
-                <span
-                  className="min-w-[1.5rem] rounded-full bg-accent px-2 py-0.5 text-center text-2xs font-semibold text-on-accent"
-                  aria-label={`${newMessages} رسائل جديدة`}
-                >
-                  {newMessages}
-                </span>
-              )}
+              {(() => {
+                const n =
+                  item.href === "/admin/messages"
+                    ? newMessages
+                    : item.href === "/admin/testimonials"
+                      ? pendingTestimonials
+                      : 0;
+                if (!n) return null;
+                return (
+                  <span
+                    className="min-w-[1.5rem] rounded-full bg-accent px-2 py-0.5 text-center text-2xs font-semibold text-on-accent"
+                    aria-label={item.href === "/admin/messages" ? `${n} رسائل جديدة` : `${n} آراء بانتظار المراجعة`}
+                  >
+                    {n}
+                  </span>
+                );
+              })()}
             </Link>
           );
         })}

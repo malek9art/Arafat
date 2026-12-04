@@ -5,6 +5,7 @@ import { Save } from "lucide-react";
 
 import { Button, Input, Label, Textarea } from "@/components/ui/primitives";
 import { updateProfile, updatePortrait } from "@/lib/actions/content";
+import { actionErrorMessage, compressImageForUpload } from "@/lib/client-image";
 
 interface SiteSettingsFormProps {
   profile: {
@@ -47,7 +48,7 @@ export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
       setSuccess("تم حفظ الإعدادات بنجاح.");
       setTimeout(() => setSuccess(""), 3000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "حدث خطأ. جرّب مرة أخرى.");
+      setError(actionErrorMessage(err, "تعذّر حفظ الإعدادات. تحقّق من الحقول وحاول مرة أخرى."));
     } finally {
       setLoading(false);
     }
@@ -60,7 +61,7 @@ export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
     setPortraitLoading(true);
     try {
       const fd = new FormData();
-      fd.append("portrait", file);
+      fd.append("portrait", await compressImageForUpload(file, 2000));
       const path = await updatePortrait(fd);
       setPortraitUrl(
         `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/images/${path}`
@@ -68,7 +69,7 @@ export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
       setSuccess("تم تحديث الصورة الشخصية.");
       setTimeout(() => setSuccess(""), 3000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "فشل تحديث الصورة.");
+      setError(actionErrorMessage(err, "تعذّر رفع الصورة الشخصية. جرّب صورة أخرى أو أصغر حجمًا."));
     } finally {
       setPortraitLoading(false);
       e.target.value = "";

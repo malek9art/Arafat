@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { actionErrorMessage, compressImageForUpload } from "@/lib/client-image";
 import {
   Upload,
   Trash2,
@@ -58,21 +59,42 @@ export function ImageManager({
     setCoverPath(coverStoragePath);
   }, [images, coverImageId, coverStoragePath]);
 
+  const [progress, setProgress] = React.useState<{ done: number; total: number } | null>(null);
+
+  // رفع الصور واحدة تلو الأخرى بعد ضغطها في المتصفح (تجنّب حدود حجم الطلب)
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
+    const list = Array.from(files).filter((f) => f.type.startsWith("image/")).slice(0, 30);
+    if (list.length === 0) {
+      setError("اختر ملفات صور فقط (JPG أو PNG أو WEBP).");
+      return;
+    }
     setUploading(true);
     setError("");
-    try {
-      const fd = new FormData();
-      for (const file of Array.from(files)) fd.append("files", file);
-      const result = await uploadProjectImages(projectId, fd);
-      router.refresh();
-      return result;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "فشل رفع الصور");
-    } finally {
-      setUploading(false);
+    setProgress({ done: 0, total: list.length });
+    const failed: string[] = [];
+    for (let i = 0; i < list.length; i++) {
+      try {
+        const file = await compressImageForUpload(list[i]);
+        const fd = new FormData();
+        fd.append("files", file);
+        await uploadProjectImages(projectId, fd);
+      } catch (err) {
+        failed.push(list[i].name);
+        console.error(actionErrorMessage(err, "upload failed"));
+      }
+      setProgress({ done: i + 1, total: list.length });
     }
+    if (failed.length) {
+      setError(
+        failed.length === list.length
+          ? "تعذّر رفع الصور. تأكد من الاتصال وأن الملفات صور صالحة ثم حاول مجددًا."
+          : `تم رفع ${list.length - failed.length} من ${list.length}. تعذّر رفع: ${failed.join("، ")}`
+      );
+    }
+    setUploading(false);
+    setProgress(null);
+    router.refresh();
   };
 
   const onDrop = async (e: React.DragEvent<HTMLLabelElement>) => {
@@ -111,7 +133,7 @@ export function ImageManager({
       await deleteImage(img.id, img.storage_path);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "فشل الحذف");
+      setError(actionErrorMessage(err, "فشل الحذف"));
     }
   };
 
@@ -121,7 +143,7 @@ export function ImageManager({
       setCoverId(img.id);
       setCoverPath(img.storage_path);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "فشل تحديد الغلاف");
+      setError(actionErrorMessage(err, "فشل تحديد الغلاف"));
     }
   };
 
@@ -134,7 +156,7 @@ export function ImageManager({
       setEditingId(null);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "فشل التحديث");
+      setError(actionErrorMessage(err, "فشل التحديث"));
     }
   };
 
@@ -174,8 +196,20 @@ export function ImageManager({
         />
         {uploading ? (
           <>
-            <Loader2 className="h-8 w-8 animate-spin text-accent" />
-            <p className="text-sm text-fg/70">جارٍ رفع وتحسين الصور...</p>
+            <Loader2 className="h-8 w-8 animate-spin text-accent" aria-hidden />
+            <p className="text-sm text-fg/70" role="status">
+              {progress
+                ? `جارٍ رفع الصور… ${progress.done} من ${progress.total}`
+                : "جارٍ رفع وتحسين الصور…"}
+            </p>
+            {progress && (
+              <div className="h-1.5 w-56 overflow-hidden rounded-full bg-fg/10" aria-hidden>
+                <div
+                  className="h-full rounded-full bg-accent transition-all duration-300"
+                  style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }}
+                />
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -185,7 +219,7 @@ export function ImageManager({
             <div>
               <p className="font-medium">اسحب الصور هنا أو انقر للاختيار</p>
               <p className="mt-1 text-xs text-fg/45">
-                رفع متعدد، بحجم أقصى 12 ميجابايت للصورة. يتم تحسين الصور تلقائيًا.
+                رفع متعدد (حتى 30 صورة في المرة). تُصغَّر الصور وتُحسَّن تلقائيًا دون قصّ.
               </p>
             </div>
           </>

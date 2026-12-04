@@ -29,7 +29,7 @@ Stack kept: **Next.js 15 (App Router) + React 19 + Tailwind 3.4 + Supabase**. It
 ├─ #work             Filterable masonry → full-screen lightbox
 ├─ About teaser      intro / philosophy (from CMS) → /about
 ├─ Booking process   Contact → Event details → Coverage → Delivery
-├─ Testimonials      labeled "content still needed" until real quotes exist
+├─ Testimonials      approved client reviews + public "add your review" form (moderated)
 └─ CTA               Book · WhatsApp · Phone
 /portfolio           Full filterable gallery → /portfolio/[slug] (project detail + lightbox)
 /about               Bio, philosophy, services, experience (all from CMS; nothing invented)
@@ -68,7 +68,7 @@ Mobile booking bar   fixed "Book Now" on every public page except /contact
 | **Accurate biography + approach** | About, home teaser | Labeled placeholder until added in `/admin/content` |
 | **Coverage locations / cities** | About, structured data (`areaServed`) | Not provided, so not shown |
 | **Contact + social links** (WhatsApp, phone, email, Instagram, etc.) | Footer, contact page, JSON-LD `sameAs` | Footer shows a "content needed" label until provided |
-| **Testimonials** (quote, name, permission) | Testimonials section | Labeled "content still needed" |
+| **Testimonials** (quote, name, permission) | Testimonials section | Visitors submit; shown only after admin approval (/admin/testimonials) |
 | **English translations of CMS content** (bio, project titles) | EN mode | Interface text is translated; CMS content stays Arabic |
 | **Production domain** | Canonicals, OG, sitemap | Set `NEXT_PUBLIC_SITE_URL` in Vercel |
 

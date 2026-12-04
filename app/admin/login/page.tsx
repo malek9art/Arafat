@@ -182,6 +182,7 @@ function LoginContent() {
                 required
                 autoComplete="current-password"
                 className={fieldClass}
+                toggleClassName="text-white/60 hover:text-white"
                 placeholder="••••••••"
               />
             </div>

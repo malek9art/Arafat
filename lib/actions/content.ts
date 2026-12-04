@@ -11,6 +11,13 @@ import {
   type ProfileInput,
 } from "../validation";
 import { slugify } from "../utils";
+import {
+  SOCIAL_PLATFORMS,
+  buildSocialUrl,
+  isPlatformKey,
+  urlMatchesPlatform,
+  type SocialPlatformKey,
+} from "../social";
 
 /* ------------------------------------------------------------------
  * إعدادات الموقع / بيانات المصور
@@ -71,7 +78,6 @@ export async function updateProfile(formData: FormData) {
 
 /** تحديث الصورة الشخصية من الجهاز مع تحسين تلقائي */
 export async function updatePortrait(formData: FormData) {
-  await requireAdmin();
   const profile = await requireAdmin();
   const fileValue = formData.get("portrait");
   const file = fileValue instanceof File ? fileValue : null;
@@ -87,7 +93,9 @@ export async function updatePortrait(formData: FormData) {
 
   const sharp = (await import("sharp")).default;
   const optimized = await sharp(Buffer.from(await file.arrayBuffer()))
-    .resize({ width: 1400, height: 1400, fit: "cover" })
+    .rotate() // تطبيق اتجاه EXIF
+    // بدون قصّ: الحفاظ على تركيبة الصورة والوجه كاملين
+    .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
     .jpeg({ quality: 85, progressive: true })
     .toBuffer();
 
@@ -176,63 +184,135 @@ export async function deleteCategory(categoryId: string) {
   revalidatePath("/");
 }
 
+/** إنشاء تصنيفات الخدمات الأربعة الناقصة (الصفحة الرئيسية تعتمد على هذه المعرّفات) */
+export async function ensureServiceCategories(): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireAdmin();
+  const services = [
+    { slug: "events", name: "تصوير الفعاليات", description: "حفلات إطلاق، أمسيات، ومناسبات حيّة." },
+    { slug: "bts", name: "تصوير الكواليس", description: "توثيق ما خلف المشهد." },
+    { slug: "celebrations", name: "الاحتفالات", description: "أعراس ومناسبات عائلية وخاصة." },
+    { slug: "conferences", name: "المؤتمرات", description: "لقاءات وجلسات وضيوف." },
+  ];
+  const supabase = await createServiceClient();
+  const { data: existing } = await supabase.from("categories").select("slug, sort_order");
+  const have = new Set((existing ?? []).map((c) => c.slug as string));
+  const maxOrder = Math.max(-1, ...(existing ?? []).map((c) => Number(c.sort_order) || 0));
+  const missing = services.filter((s) => !have.has(s.slug));
+  if (missing.length === 0) return { ok: true };
+  const { error } = await supabase
+    .from("categories")
+    .insert(missing.map((s, i) => ({ ...s, sort_order: maxOrder + 1 + i })));
+  if (error) return { ok: false, error: "تعذّر إضافة التصنيفات." };
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/content");
+  return { ok: true };
+}
+
 /* ------------------------------------------------------------------
- * الروابط الاجتماعية
+ * روابط التواصل الاجتماعي
+ * تُرجع { ok, error } بدل رمي الأخطاء حتى تظهر الرسالة للمدير بوضوح
+ * (أخطاء Server Actions المرمية تُخفى في الإنتاج).
  * ------------------------------------------------------------------ */
 
-export async function createSocialLink(formData: FormData) {
+type ActionResult = { ok: true } | { ok: false; error: string };
+
+function parseSocial(formData: FormData):
+  | { ok: true; platform: SocialPlatformKey; url: string }
+  | { ok: false; error: string } {
+  const platform = String(formData.get("platform") ?? "").trim().toLowerCase();
+  const rawUrl = String(formData.get("url") ?? "").trim();
+  if (!isPlatformKey(platform)) return { ok: false, error: "اختر المنصة من القائمة." };
+  if (!rawUrl) return { ok: false, error: "أدخل اسم المستخدم أو الرابط." };
+
+  const url = buildSocialUrl(platform, rawUrl);
+  const parsed = socialSchema.safeParse({ platform, url, sort_order: 0 });
+  if (!parsed.success) return { ok: false, error: "الرابط غير صحيح. تحقّق منه وحاول مجددًا." };
+  if (!urlMatchesPlatform(platform, url)) {
+    const meta = SOCIAL_PLATFORMS.find((p) => p.key === platform)!;
+    return { ok: false, error: `الرابط لا يبدو من ${meta.labelAr}. اكتب اسم المستخدم فقط أو رابطًا من ${meta.hosts[0]}.` };
+  }
+  return { ok: true, platform, url };
+}
+
+function revalidateSocial() {
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/content");
+}
+
+export async function createSocialLink(formData: FormData): Promise<ActionResult> {
   await requireAdmin();
-  const raw = Object.fromEntries(formData.entries());
-  const input = socialSchema.parse({
-    platform: raw.platform,
-    url: raw.url,
-    sort_order: raw.sort_order ? Number(raw.sort_order) : 0,
-  });
+  const input = parseSocial(formData);
+  if (!input.ok) return input;
 
   const supabase = await createServiceClient();
+  const { data: existing } = await supabase
+    .from("social_links")
+    .select("platform, sort_order")
+    .order("sort_order", { ascending: false });
+
+  const meta = SOCIAL_PLATFORMS.find((p) => p.key === input.platform)!;
+  if (!meta.multiple && (existing ?? []).some((l) => String(l.platform).toLowerCase() === input.platform)) {
+    return { ok: false, error: `${meta.labelAr} مضاف مسبقًا — عدّل الرابط الموجود بدل إضافة رابط جديد.` };
+  }
+  const nextOrder = ((existing ?? [])[0]?.sort_order ?? -1) + 1;
+
   const { error } = await supabase.from("social_links").insert({
     platform: input.platform,
     url: input.url,
-    sort_order: input.sort_order ?? 0,
+    sort_order: nextOrder,
   });
-  if (error) throw new Error(`إضافة الرابط فشل: ${error.message}`);
-  revalidatePath("/", "layout");
-  revalidatePath("/admin/content");
+  if (error) return { ok: false, error: "تعذّر حفظ الرابط. حاول مرة أخرى." };
+  revalidateSocial();
+  return { ok: true };
 }
 
-export async function updateSocialLink(linkId: string, formData: FormData) {
+export async function updateSocialLink(linkId: string, formData: FormData): Promise<ActionResult> {
   await requireAdmin();
-  const raw = Object.fromEntries(formData.entries());
-  const input = socialSchema.parse({
-    platform: raw.platform,
-    url: raw.url,
-    sort_order: raw.sort_order ? Number(raw.sort_order) : 0,
-  });
+  const input = parseSocial(formData);
+  if (!input.ok) return input;
 
   const supabase = await createServiceClient();
   const { error } = await supabase
     .from("social_links")
-    .update({
-      platform: input.platform,
-      url: input.url,
-      sort_order: input.sort_order ?? 0,
-    })
+    .update({ platform: input.platform, url: input.url })
     .eq("id", linkId);
-  if (error) throw new Error(`تحديث الرابط فشل: ${error.message}`);
-  revalidatePath("/", "layout");
-  revalidatePath("/admin/content");
+  if (error) return { ok: false, error: "تعذّر تحديث الرابط. حاول مرة أخرى." };
+  revalidateSocial();
+  return { ok: true };
 }
 
-export async function deleteSocialLink(linkId: string) {
+export async function deleteSocialLink(linkId: string): Promise<ActionResult> {
   await requireAdmin();
   const supabase = await createServiceClient();
-  const { error } = await supabase
+  const { error } = await supabase.from("social_links").delete().eq("id", linkId);
+  if (error) return { ok: false, error: "تعذّر حذف الرابط." };
+  revalidateSocial();
+  return { ok: true };
+}
+
+/** تحريك رابط للأعلى/الأسفل في ترتيب العرض */
+export async function moveSocialLink(linkId: string, direction: "up" | "down"): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createServiceClient();
+  const { data, error } = await supabase
     .from("social_links")
-    .delete()
-    .eq("id", linkId);
-  if (error) throw new Error(`حذف الرابط فشل: ${error.message}`);
-  revalidatePath("/", "layout");
-  revalidatePath("/admin/content");
+    .select("id, sort_order, created_at")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error || !data) return { ok: false, error: "تعذّر تغيير الترتيب." };
+
+  const ids = data.map((l) => l.id as string);
+  const i = ids.indexOf(linkId);
+  const j = direction === "up" ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= ids.length) return { ok: true };
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+
+  const results = await Promise.all(
+    ids.map((id, index) => supabase.from("social_links").update({ sort_order: index }).eq("id", id))
+  );
+  if (results.some((r) => r.error)) return { ok: false, error: "تعذّر تغيير الترتيب." };
+  revalidateSocial();
+  return { ok: true };
 }
 
 /* ------------------------------------------------------------------

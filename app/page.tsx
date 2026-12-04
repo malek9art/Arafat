@@ -9,15 +9,16 @@ import { BookingProcess } from "@/components/site/BookingProcess";
 import { Testimonials } from "@/components/site/Testimonials";
 import { SectionHeading } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/Reveal";
-import { getProfile, getGalleryImages, getCategories } from "@/lib/db";
+import { getProfile, getGalleryImages, getCategories, getApprovedTestimonials } from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { portraitUrl } from "@/lib/images";
 
 export default async function HomePage() {
-  const [profile, gallery, categories] = await Promise.all([
+  const [profile, gallery, categories, testimonials] = await Promise.all([
     isSupabaseConfigured ? getProfile() : Promise.resolve(null),
     isSupabaseConfigured ? getGalleryImages() : Promise.resolve([]),
     isSupabaseConfigured ? getCategories() : Promise.resolve([]),
+    isSupabaseConfigured ? getApprovedTestimonials(9) : Promise.resolve([]),
   ]);
 
   const name = profile?.full_name ?? "عرفات المقرعي";
@@ -108,8 +109,8 @@ export default async function HomePage() {
       {/* ===== خطوات الحجز ===== */}
       <BookingProcess />
 
-      {/* ===== الشهادات (محتوى قيد الإعداد) ===== */}
-      <Testimonials />
+      {/* ===== آراء العملاء (المعتمدة + نموذج إضافة رأي) ===== */}
+      <Testimonials items={testimonials} />
 
       {/* ===== دعوة للتواصل ===== */}
       <Reveal>

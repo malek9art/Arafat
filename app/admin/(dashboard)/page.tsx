@@ -11,6 +11,7 @@ import {
   PenSquare,
   ExternalLink,
   BellRing,
+  MessageSquareQuote,
 } from "lucide-react";
 
 import { Badge, Card } from "@/components/ui/primitives";
@@ -19,6 +20,8 @@ import {
   getDashboardStats,
   getRecentActivity,
   getSocialLinks,
+  getApprovedTestimonials,
+  getPendingTestimonialsCount,
 } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { formatDateTime } from "@/lib/utils";
@@ -26,12 +29,15 @@ import { formatDateTime } from "@/lib/utils";
 export default async function AdminDashboard() {
   const profile = await requireAdmin();
 
-  const [stats, activity, categories, socials] = await Promise.all([
-    getDashboardStats(),
-    getRecentActivity(6),
-    getCategories().catch(() => []),
-    getSocialLinks().catch(() => []),
-  ]);
+  const [stats, activity, categories, socials, approvedTestimonials, pendingTestimonials] =
+    await Promise.all([
+      getDashboardStats(),
+      getRecentActivity(6),
+      getCategories().catch(() => []),
+      getSocialLinks().catch(() => []),
+      getApprovedTestimonials(1),
+      getPendingTestimonialsCount(),
+    ]);
 
   // قائمة جاهزية الموقع — مبنية على البيانات الفعلية فقط
   const serviceSlugs = ["events", "bts", "celebrations", "conferences"];
@@ -60,7 +66,8 @@ export default async function AdminDashboard() {
       done: Boolean(profile.contact_phone || profile.whatsapp_url),
       href: "/admin/content",
     },
-    { label: "روابط التواصل الاجتماعي", done: socials.length > 0, href: "/admin/content" },
+    { label: "روابط التواصل الاجتماعي", done: socials.length > 0, href: "/admin/content#social" },
+    { label: "رأي عميل منشور", done: approvedTestimonials.length > 0, href: "/admin/testimonials" },
   ];
   const doneCount = checklist.filter((c) => c.done).length;
   const progress = Math.round((doneCount / checklist.length) * 100);
@@ -129,6 +136,22 @@ export default async function AdminDashboard() {
           <span className="flex items-center gap-3 font-medium text-fg">
             <BellRing className="h-5 w-5 text-accent" aria-hidden />
             لديك {stats.newMessages} {stats.newMessages === 1 ? "رسالة جديدة" : "رسائل جديدة"} بانتظار الرد
+          </span>
+          <ArrowUpRight className="h-4 w-4 text-accent" aria-hidden />
+        </Link>
+      )}
+
+      {/* تنبيه الآراء بانتظار المراجعة */}
+      {pendingTestimonials > 0 && (
+        <Link
+          href="/admin/testimonials"
+          className="flex items-center justify-between gap-4 rounded-2xl border border-accent/30 bg-accent/10 px-5 py-4 text-sm transition hover:border-accent/60"
+        >
+          <span className="flex items-center gap-3 font-medium text-fg">
+            <MessageSquareQuote className="h-5 w-5 text-accent" aria-hidden />
+            {pendingTestimonials === 1
+              ? "رأي عميل جديد بانتظار موافقتك"
+              : `${pendingTestimonials} آراء عملاء بانتظار موافقتك`}
           </span>
           <ArrowUpRight className="h-4 w-4 text-accent" aria-hidden />
         </Link>

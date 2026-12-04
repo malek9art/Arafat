@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { actionErrorMessage } from "@/lib/client-image";
 import Link from "next/link";
 import { Trash2, Inbox } from "lucide-react";
 
@@ -62,7 +63,7 @@ export function MessageList({
     try {
       await updateMessageStatus(id, status);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "حدث خطأ");
+      window.alert(actionErrorMessage(err, "تعذّر إتمام العملية. حاول مرة أخرى."));
     }
   };
 
@@ -71,7 +72,7 @@ export function MessageList({
     try {
       await deleteMessage(id);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : "حدث خطأ");
+      window.alert(actionErrorMessage(err, "تعذّر إتمام العملية. حاول مرة أخرى."));
     }
   };
 

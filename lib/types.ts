@@ -99,3 +99,19 @@ export interface ProjectWithCover extends Project {
   cover_image_path: string | null;
   image_count: number;
 }
+
+export type TestimonialStatus = "pending" | "approved" | "rejected";
+
+export interface Testimonial {
+  id: string;
+  name: string;
+  event_type: string | null;
+  rating: number;
+  message: string;
+  status: TestimonialStatus;
+  featured: boolean;
+  source: "visitor" | "admin";
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
