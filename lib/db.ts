@@ -328,6 +328,20 @@ export async function getDashboardStats() {
   };
 }
 
+/** عدد الرسائل الجديدة (لشارة القائمة الجانبية) */
+export async function getNewMessagesCount(): Promise<number> {
+  try {
+    const supabase = await createServiceClient();
+    const { count } = await supabase
+      .from("contact_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "new");
+    return count ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 /** أحدث التعديلات (مشاريع + رسائل) للوحة المعلومات */
 export async function getRecentActivity(limit = 6) {
   const supabase = await createServiceClient();

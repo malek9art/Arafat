@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 
 import type { Profile } from "./types";
@@ -9,7 +10,7 @@ import { createClient, isSupabaseConfigured } from "./supabase/server";
  * وإرجاع بيانات profile. في حال عدم التصريح يتم إعادة التوجيه
  * إلى صفحة تسجيل الدخول.
  */
-export async function requireAdmin(): Promise<Profile> {
+export const requireAdmin = cache(async function requireAdmin(): Promise<Profile> {
   if (!isSupabaseConfigured) {
     // Supabase غير مُعدّ — توجيه إلى تسجيل الدخول حيث تظهر رسالة واضحة
     redirect("/admin/login?not-configured=1");
@@ -32,8 +33,20 @@ export async function requireAdmin(): Promise<Profile> {
     .maybeSingle();
 
   if (error || !data || (data as Profile).role !== "admin") {
-    redirect("/admin/login");
+    // حساب مسجّل لكنه غير مُخوّل — رسالة واضحة بدل حلقة توجيه
+    redirect("/admin/login?error=forbidden");
   }
 
   return data as Profile;
-}
+});
+
+/** المستخدم الحالي (للمعلومات مثل البريد) — بعد التحقق من الصلاحية */
+export const getAdminUser = cache(async function getAdminUser() {
+  await requireAdmin();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/admin/login");
+  return user;
+});

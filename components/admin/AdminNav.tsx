@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Settings,
   ExternalLink,
+  UserCog,
   X,
 } from "lucide-react";
 
@@ -22,9 +23,16 @@ const navItems = [
   { href: "/admin/images", label: "الصور", icon: Images },
   { href: "/admin/messages", label: "الرسائل", icon: MessageSquare },
   { href: "/admin/content", label: "محتوى الموقع", icon: Settings },
+  { href: "/admin/account", label: "الحساب والأمان", icon: UserCog },
 ];
 
-export function AdminNav() {
+export function AdminNav({
+  newMessages = 0,
+  email,
+}: {
+  newMessages?: number;
+  email?: string | null;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
 
@@ -66,6 +74,7 @@ export function AdminNav() {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition-colors",
                 active
@@ -79,7 +88,15 @@ export function AdminNav() {
                   active ? "text-accent-light" : "text-white/40"
                 )}
               />
-              {item.label}
+              <span className="flex-1">{item.label}</span>
+              {item.href === "/admin/messages" && newMessages > 0 && (
+                <span
+                  className="min-w-[1.5rem] rounded-full bg-accent px-2 py-0.5 text-center text-2xs font-semibold text-on-accent"
+                  aria-label={`${newMessages} رسائل جديدة`}
+                >
+                  {newMessages}
+                </span>
+              )}
             </Link>
           );
         })}
@@ -90,12 +107,22 @@ export function AdminNav() {
         <Link
           href="/"
           target="_blank"
+          rel="noopener"
           className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/55 transition-colors hover:bg-white/5 hover:text-white"
         >
           <ExternalLink className="h-4 w-4 text-white/40" />
           عرض الموقع
         </Link>
-        <div className="px-3 pt-1">
+        {email && (
+          <p
+            className="truncate px-3 pt-2 text-2xs text-white/40"
+            dir="ltr"
+            title={email}
+          >
+            {email}
+          </p>
+        )}
+        <div className="px-3 pb-4">
           <LogoutButton variant="sidebar" />
         </div>
       </div>
@@ -105,7 +132,7 @@ export function AdminNav() {
   return (
     <>
       {/* الشريط الجانبي للكمبيوتر */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-white/10 bg-ink-950 lg:block">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-e border-white/10 bg-ink-950 lg:block">
         {content}
       </aside>
 
