@@ -9,36 +9,49 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { WinterShader } from "./WinterShader";
-
 /**
- * هيرو تحريري مركزي — نظيف واحترافي وعصري.
+ * هيرو تحريري احترافي وعصري — تصميم واجهة احترافية.
  *
- * التركيب:
- * - خلفية shader WebGL (ليل شتوي + أعمدة ضوئية) مع تعتيم سينمائي للوضوح.
- * - شريط علوي محترف: شارة الإيفنت (يسار) + شارة BTS (يمين) بتوازن.
- * - العنوان البارز متمركز في الأعلى بخط كبير وواضح.
- * - سطر داعم + زران متمركزان.
- * - شريط معلومات سفلي متناسق بخطوط فاصلة رقيقة.
+ * تصميم الواجهة (مهارات تصميم الواجهات):
+ * - خلفية CSS احترافية متعددة الطبقات (تدرجات + وهج) تمنح عمقًا بصريًا
+ *   دون اعتماد على WebGL shader.
+ * - hierarchy بصري واضح: شارة علوية → شريط (الإيفنت + BTS) → عنوان بارز
+ *   → سطر داعم → زران → شريط معلومات.
+ * - ألوان متوازنة (كهرمريّ دافئ / تيل / أرجواني) مع توازن بين المحتوى والمساحات.
+ * - لغة عربية بالكامل، RTL سليم، ومتوافق مع تقليل الحركة.
  *
  * تم إزالة (حسب الطلب):
- * - ركيزة التوهّج المركزية (spotlight-breathe) + توهّج تيل/أرجواني للعمق البصري.
- * - الأنميشنات الداخلة المتدرّجة (fade-up, float-in) ذات اللمسة السينمائية.
- * - الكاميرا ثلاثية الأبعاد.
- *
- * لغة عربية بالكامل، RTL سليم، ومتوافق مع تقليل الحركة.
+ * - الكاميرا ثلاثية الأبعاد + الموديل GLB + اعتماديات three/R3F.
+ * - خلفية shader WebGL + التعتيم السينمائي.
  */
 export function WinterHero() {
   return (
     <section className="relative min-h-[100svh] w-full overflow-hidden bg-[#030712]">
-      {/* خلفية shader (WebGL أو إسقاط CSS) */}
-      <WinterShader />
+      {/* ────────────────────── خلفية CSS احترافية متعددة الطبقات ────────────────────── */}
+      {/* تدرُّج ليل شتوي عميق — قاعدة */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#0a1530_0%,#060d20_45%,#030712_100%)]" />
+      {/* وهج كهرمريّ دافئ علوي — يمنح عمقًا بصريًا */}
+      <div className="absolute left-1/2 top-[-18%] h-[60vh] w-[120vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,168,77,0.20),transparent_70%)] blur-3xl" />
+      {/* وهج تيل سفلي — عمق بصري متناظر */}
+      <div className="absolute bottom-[-22%] right-[-10%] h-[55vh] w-[80vw] rounded-full bg-[radial-gradient(closest-side,rgba(102,235,214,0.14),transparent_70%)] blur-3xl" />
+      {/* وهج أرجواني جانبي — تنوّع لوني متوازن */}
+      <div className="absolute bottom-[10%] left-[-12%] h-[45vh] w-[60vw] rounded-full bg-[radial-gradient(closest-side,rgba(255,102,179,0.12),transparent_70%)] blur-3xl" />
+      {/* شبكة خلفية دقيقة — إضافة texture احترافية خفيف */}
+      <div
+        className="absolute inset-0 opacity-[0.05]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
+        }}
+      />
+      {/* ستار تعتيم سفلي — وضوح المحتوى */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#030712]/95 via-[#030712]/40 to-transparent" />
+      {/* حاجز جانبي خفيف لوضوح الأطراف */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-40 bg-gradient-to-r from-[#030712]/60 to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-40 bg-gradient-to-l from-[#030712]/60 to-transparent" />
 
-      {/* تعتيم سينمائي: تركيز مركزي مع تدرُّج الأطراف للوضوح */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_130%_at_50%_42%,transparent_0%,rgba(3,7,18,0.30)_58%,rgba(3,7,18,0.82)_100%)]" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#030712]/95 via-[#030712]/40 to-transparent" />
-
-      {/* المحتوى الرئيسي — تركيب متمركز متوازن */}
+      {/* ────────────────────── المحتوى — تركيب متمركز متوازن ────────────────────── */}
       <div className="relative z-10 mx-auto flex h-full max-w-4xl flex-col items-center px-5 py-24 text-center sm:px-8 lg:h-[100svh] lg:justify-center lg:py-0">
         {/* ────────────────────── الشريط العلوي (الإيفنت + BTS) ────────────────────── */}
         <div className="flex w-full max-w-2xl items-center justify-between gap-3">
