@@ -162,10 +162,14 @@ alter table public.social_links     enable row level security;
 
 -- سكريبتات RLS
 -- الزوار: يقرأون المحتوى المنشور فقط. الإدارة: المصور المخول فقط.
+-- security definer: يتجاوز RLS داخل الدالة لتفادي التكرار اللانهائي
+-- (سياسة profiles تستدعي is_admin التي تقرأ profiles).
 create or replace function public.is_admin()
 returns boolean
 language sql
 stable
+security definer
+set search_path = public
 as $$
   select exists (
     select 1 from public.profiles
