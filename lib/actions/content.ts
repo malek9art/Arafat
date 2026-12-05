@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { createServiceClient } from "../supabase/server";
+import { revalidatePublic } from "../revalidate";
+import { processAndUploadImage, removeStoredImages } from "../image-processing";
 import { requireAdmin } from "../auth";
 import {
   categorySchema,
@@ -23,7 +25,9 @@ import {
  * إعدادات الموقع / بيانات المصور
  * ------------------------------------------------------------------ */
 
-export async function updateProfile(formData: FormData) {
+export async function updateProfile(
+  formData: FormData
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const profile = await requireAdmin();
 
   const raw = Object.fromEntries(formData.entries());
@@ -31,7 +35,11 @@ export async function updateProfile(formData: FormData) {
   const experience = parseList(raw.experience);
   const heroImages = parseList(raw.hero_images);
 
-  const input = profileSchema.parse({
+  // واتساب: يقبل رقمًا (05… أو +966…) أو رابطًا كاملًا
+  const whatsappRaw = String(raw.whatsapp_url ?? "").trim();
+  const whatsapp = whatsappRaw ? buildSocialUrl("whatsapp", whatsappRaw) : "";
+
+  const parsed = profileSchema.safeParse({
     full_name: raw.full_name,
     professional_title: raw.professional_title,
     tagline: raw.tagline ?? "",
@@ -42,11 +50,20 @@ export async function updateProfile(formData: FormData) {
     experience,
     contact_email: raw.contact_email ?? "",
     contact_phone: raw.contact_phone ?? "",
-    whatsapp_url: raw.whatsapp_url ?? "",
+    whatsapp_url: whatsapp,
     hero_title: raw.hero_title ?? "",
     hero_subtitle: raw.hero_subtitle ?? "",
     hero_images: heroImages,
-  }) as ProfileInput;
+  });
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const field = PROFILE_FIELD_LABELS[String(issue?.path?.[0] ?? "")] ?? "أحد الحقول";
+    return { ok: false, error: `تحقّق من «${field}»: ${issue?.message ?? "قيمة غير صحيحة"}` };
+  }
+  const input = parsed.data as ProfileInput;
+  if (input.whatsapp_url && !/^https:\/\/(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\//i.test(input.whatsapp_url)) {
+    return { ok: false, error: "رابط واتساب غير صحيح. اكتب الرقم فقط مثل 05XXXXXXXX." };
+  }
 
   const supabase = await createServiceClient();
   const { error } = await supabase
@@ -68,54 +85,79 @@ export async function updateProfile(formData: FormData) {
       hero_images: input.hero_images,
     })
     .eq("id", profile.id);
-  if (error) throw new Error(`تحديث إعدادات الموقع فشل: ${error.message}`);
+  if (error) {
+    console.error("updateProfile failed:", error.message);
+    return { ok: false, error: "تعذّر حفظ الإعدادات. حاول مرة أخرى." };
+  }
 
-  revalidatePath("/", "layout");
-  revalidatePath("/about");
-  revalidatePath("/contact");
-  revalidatePath("/admin/content");
+  revalidatePublic();
+  revalidatePath("/admin", "layout");
+  return { ok: true };
 }
 
-/** تحديث الصورة الشخصية من الجهاز مع تحسين تلقائي */
-export async function updatePortrait(formData: FormData) {
+const PROFILE_FIELD_LABELS: Record<string, string> = {
+  full_name: "الاسم الكامل",
+  professional_title: "المسمى المهني",
+  tagline: "الشعار",
+  intro_home: "مقدمة الصفحة الرئيسية",
+  bio: "النبذة",
+  philosophy: "الفلسفة",
+  services: "الخدمات",
+  experience: "الخبرات",
+  contact_email: "البريد الإلكتروني",
+  contact_phone: "رقم الهاتف",
+  whatsapp_url: "واتساب",
+  hero_title: "عنوان الواجهة",
+  hero_subtitle: "وصف الواجهة",
+  hero_images: "صور الواجهة",
+};
+
+/** تحديث الصورة الشخصية من الجهاز مع تحسين تلقائي ونسخ متجاوبة */
+export async function updatePortrait(
+  formData: FormData
+): Promise<{ ok: true; path: string } | { ok: false; error: string }> {
   const profile = await requireAdmin();
   const fileValue = formData.get("portrait");
   const file = fileValue instanceof File ? fileValue : null;
-  if (!file) throw new Error("لم يتم اختيار صورة");
+  if (!file || file.size === 0) return { ok: false, error: "لم يتم اختيار صورة." };
 
   const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
   if (!allowed.includes(file.type)) {
-    throw new Error("نوع الملف غير مدعوم");
+    return { ok: false, error: "نوع الملف غير مدعوم (المسموح JPG وPNG وWebP)." };
   }
   if (file.size > 12 * 1024 * 1024) {
-    throw new Error("حجم الصورة أكبر من 12 ميجابايت");
+    return { ok: false, error: "حجم الصورة أكبر من 12 ميجابايت." };
   }
 
-  const sharp = (await import("sharp")).default;
-  const optimized = await sharp(Buffer.from(await file.arrayBuffer()))
-    .rotate() // تطبيق اتجاه EXIF
-    // بدون قصّ: الحفاظ على تركيبة الصورة والوجه كاملين
-    .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-    .jpeg({ quality: 85, progressive: true })
-    .toBuffer();
-
-  const storagePath = `portrait-${Date.now()}.jpg`;
   const supabase = await createServiceClient();
-  const { error: upError } = await supabase.storage
-    .from("images")
-    .upload(storagePath, optimized, { contentType: "image/jpeg" });
-  if (upError) throw new Error(`رفع الصورة الشخصية فشل: ${upError.message}`);
+  let stored: { path: string };
+  try {
+    // بدون قصّ: الحفاظ على تركيبة الصورة والوجه كاملين
+    stored = await processAndUploadImage(supabase, Buffer.from(await file.arrayBuffer()), `portrait-${Date.now()}`, {
+      maxSize: 2000,
+      quality: 85,
+    });
+  } catch (e) {
+    console.error("portrait upload failed:", (e as Error).message);
+    return { ok: false, error: "تعذّر رفع الصورة الشخصية. حاول مرة أخرى." };
+  }
 
   const { error } = await supabase
     .from("profiles")
-    .update({ portrait_path: storagePath })
+    .update({ portrait_path: stored.path })
     .eq("id", profile.id);
-  if (error) throw new Error(`تحديث الصورة الشخصية فشل: ${error.message}`);
+  if (error) {
+    await removeStoredImages(supabase, [stored.path]);
+    return { ok: false, error: "تعذّر حفظ الصورة الشخصية." };
+  }
+  // حذف الصورة السابقة من التخزين
+  if (profile.portrait_path && profile.portrait_path !== stored.path) {
+    await removeStoredImages(supabase, [profile.portrait_path]);
+  }
 
-  revalidatePath("/", "layout");
-  revalidatePath("/about");
+  revalidatePublic();
   revalidatePath("/admin/content");
-  return storagePath;
+  return { ok: true, path: stored.path };
 }
 
 /* ------------------------------------------------------------------
@@ -140,9 +182,8 @@ export async function createCategory(formData: FormData) {
     sort_order: input.sort_order ?? 0,
   });
   if (error) throw new Error(`إنشاء التصنيف فشل: ${error.message}`);
-  revalidatePath("/portfolio");
-  revalidatePath("/admin/content");
-  revalidatePath("/");
+  revalidatePath("/admin", "layout");
+  revalidatePublic();
 }
 
 export async function updateCategory(categoryId: string, formData: FormData) {
@@ -166,9 +207,8 @@ export async function updateCategory(categoryId: string, formData: FormData) {
     })
     .eq("id", categoryId);
   if (error) throw new Error(`تحديث التصنيف فشل: ${error.message}`);
-  revalidatePath("/portfolio");
-  revalidatePath("/admin/content");
-  revalidatePath("/");
+  revalidatePath("/admin", "layout");
+  revalidatePublic();
 }
 
 export async function deleteCategory(categoryId: string) {
@@ -179,9 +219,8 @@ export async function deleteCategory(categoryId: string) {
     .delete()
     .eq("id", categoryId);
   if (error) throw new Error(`حذف التصنيف فشل: ${error.message}`);
-  revalidatePath("/portfolio");
-  revalidatePath("/admin/content");
-  revalidatePath("/");
+  revalidatePath("/admin", "layout");
+  revalidatePublic();
 }
 
 /** إنشاء تصنيفات الخدمات الأربعة الناقصة (الصفحة الرئيسية تعتمد على هذه المعرّفات) */
@@ -203,8 +242,8 @@ export async function ensureServiceCategories(): Promise<{ ok: true } | { ok: fa
     .from("categories")
     .insert(missing.map((s, i) => ({ ...s, sort_order: maxOrder + 1 + i })));
   if (error) return { ok: false, error: "تعذّر إضافة التصنيفات." };
-  revalidatePath("/", "layout");
-  revalidatePath("/admin/content");
+  revalidatePublic();
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -235,8 +274,8 @@ function parseSocial(formData: FormData):
 }
 
 function revalidateSocial() {
-  revalidatePath("/", "layout");
-  revalidatePath("/admin/content");
+  revalidatePublic();
+  revalidatePath("/admin", "layout");
 }
 
 export async function createSocialLink(formData: FormData): Promise<ActionResult> {

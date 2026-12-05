@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { MasonryGallery } from "./MasonryGallery";
@@ -19,7 +19,6 @@ export function PortfolioGallery({
   items: GalleryItem[];
   categories: { id: string; name: string; slug: string }[];
 }) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const activeCategory = searchParams.get("category") ?? "";
 
@@ -36,7 +35,9 @@ export function PortfolioGallery({
     const next = new URLSearchParams(searchParams.toString());
     if (slug) next.set("category", slug);
     else next.delete("category");
-    router.push(`/portfolio?${next.toString()}`, { scroll: false });
+    const qs = next.toString();
+    // تحديث الرابط دون طلب جديد من الخادم (Next.js يزامن useSearchParams)
+    window.history.pushState(null, "", qs ? `/portfolio?${qs}` : "/portfolio");
   };
 
   // تجميع الصور حسب المشروع لعرض المعرض
@@ -63,6 +64,7 @@ export function PortfolioGallery({
           <button
             type="button"
             onClick={() => setCategory("")}
+            aria-pressed={!activeCategory}
             className={cn(
               "shrink-0 rounded-full border px-5 py-2 text-sm tracking-wide transition-colors",
               !activeCategory
@@ -77,6 +79,7 @@ export function PortfolioGallery({
               key={cat.id}
               type="button"
               onClick={() => setCategory(cat.slug)}
+              aria-pressed={activeCategory === cat.slug}
               className={cn(
                 "shrink-0 rounded-full border px-5 py-2 text-sm tracking-wide transition-colors",
                 activeCategory === cat.slug

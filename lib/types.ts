@@ -65,7 +65,7 @@ export interface ProjectImage {
 export interface ContactMessage {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   service_type: string | null;
   event_date?: string | null;

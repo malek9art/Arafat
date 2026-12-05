@@ -28,7 +28,7 @@ const fieldClass =
 
 export default function AdminLoginPage() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink-950 px-5 py-12">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink-950 px-5 py-12">
       {/* توهج خفيف ثابت (بدون حركة) */}
       <div
         aria-hidden
@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
           <LoginContent />
         </Suspense>
       </div>
-    </main>
+    </div>
   );
 }
 

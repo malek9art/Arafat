@@ -57,7 +57,7 @@ export default async function AdminDashboard() {
     {
       label: "صور واجهة الصفحة الرئيسية",
       done: (profile.hero_images?.length ?? 0) > 0,
-      href: "/admin/content",
+      href: "/admin/content#hero",
     },
     { label: "الصورة الشخصية", done: Boolean(profile.portrait_path), href: "/admin/content" },
     { label: "النبذة التعريفية", done: Boolean(profile.bio?.trim()), href: "/admin/content" },
@@ -74,7 +74,7 @@ export default async function AdminDashboard() {
 
   const quickActions = [
     { label: "مشروع جديد", href: "/admin/projects/new", icon: PenSquare },
-    { label: "رفع صور", href: "/admin/images", icon: Upload },
+    { label: "رفع صور لمشروع", href: "/admin/projects", icon: Upload },
     { label: "تعديل المحتوى", href: "/admin/content", icon: FolderOpen },
     { label: "عرض الموقع", href: "/", icon: ExternalLink, external: true },
   ];

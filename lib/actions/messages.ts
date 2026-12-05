@@ -56,7 +56,8 @@ export async function sendContactMessage(formData: FormData) {
   }
 
   const { ip } = await getRequestMeta();
-  if (!ip || !checkRateLimit(`msg:${ip}`)) {
+  // غياب عنوان IP لا يعني إساءة — نستخدم مفتاحًا مشتركًا بدل رفض الزائر
+  if (!checkRateLimit(`msg:${ip || "unknown"}`)) {
     return {
       ok: false,
       error: "تم إرسال عدد كبير من الرسائل من جهتك. جرّب لاحقًا.",
@@ -66,12 +67,24 @@ export async function sendContactMessage(formData: FormData) {
   const supabase = await createServiceClient();
   const base = {
     name: input.name,
-    email: input.email,
+    email: input.email || null,
     phone: input.phone || null,
     service_type: input.service_type || null,
     message: input.message,
     ip_address: ip,
   };
+  // منع التكرار: نفس الرقم ونفس النص خلال 10 دقائق (نقر مزدوج أو إعادة إرسال)
+  const { data: dup } = await supabase
+    .from("contact_messages")
+    .select("id")
+    .eq("phone", base.phone ?? "")
+    .eq("message", base.message)
+    .gte("created_at", new Date(Date.now() - 10 * 60 * 1000).toISOString())
+    .limit(1);
+  if (dup && dup.length > 0) {
+    return { ok: true } as const;
+  }
+
   let { error } = await supabase.from("contact_messages").insert({
     ...base,
     event_date: input.event_date ? input.event_date : null,
@@ -99,7 +112,7 @@ export async function sendContactMessage(formData: FormData) {
     } as const;
   }
 
-  revalidatePath("/contact");
+  revalidatePath("/admin", "layout");
   return { ok: true } as const;
 }
 
@@ -123,6 +136,7 @@ export async function updateMessageStatus(
     .update({ status })
     .eq("id", messageId);
   if (error) throw new Error(`تحديث حالة الرسالة فشل: ${error.message}`);
+  revalidatePath("/admin", "layout");
   revalidatePath("/admin/messages");
   revalidatePath(`/admin/messages/${messageId}`);
 }
@@ -135,7 +149,7 @@ export async function deleteMessage(messageId: string) {
     .delete()
     .eq("id", messageId);
   if (error) throw new Error(`حذف الرسالة فشل: ${error.message}`);
-  revalidatePath("/admin/messages");
+  revalidatePath("/admin", "layout");
 }
 
 // إجراءات تسجيل الدخول/الخروج وكلمة المرور انتقلت إلى lib/actions/auth.ts

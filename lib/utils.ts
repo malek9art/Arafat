@@ -5,14 +5,19 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /** تحويل النص العربي إلى رابط (slug) مناسب */
+// يدعم الحروف العربية (كان \w يحذفها كلها فتصبح الروابط project-xxxx)
 export function slugify(input: string): string {
   const base = input
     .trim()
     .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
+    .normalize("NFKC")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "") // التشكيل والتطويل
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
     .replace(/[\s_]+/g, "-")
     .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/g, "");
   return base || `project-${Date.now().toString(36)}`;
 }
 

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { SiteSettingsForm } from "@/components/admin/SiteSettingsForm";
 import { CategoryManager } from "@/components/admin/CategoryManager";
 import { SocialLinksManager } from "@/components/admin/SocialLinksManager";
-import { getProfile, getCategories, getSocialLinks } from "@/lib/db";
+import { getProfile, getCategories, getSocialLinks, getAllImages, getAllProjectsForAdmin } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -13,11 +13,18 @@ export const metadata: Metadata = {
 export default async function AdminContentPage() {
   await requireAdmin();
 
-  const [profile, categories, socialLinks] = await Promise.all([
+  const [profile, categories, socialLinks, images, projects] = await Promise.all([
     getProfile(),
     getCategories(),
     getSocialLinks(),
+    getAllImages(),
+    getAllProjectsForAdmin(),
   ]);
+  const titleById = new Map(projects.map((p) => [p.id, p.title]));
+  const heroOptions = images.slice(0, 120).map((img) => ({
+    storage_path: img.storage_path,
+    label: img.title || img.alt_text || titleById.get(img.project_id) || "صورة",
+  }));
 
   if (!profile) {
     return (
@@ -49,7 +56,7 @@ export default async function AdminContentPage() {
       </header>
 
       <section className="rounded-2xl border border-fg/12 bg-bg/40 p-6 sm:p-8">
-        <SiteSettingsForm profile={profile} />
+        <SiteSettingsForm profile={profile} heroOptions={heroOptions} />
       </section>
 
       <section id="categories" className="scroll-mt-24 space-y-6">

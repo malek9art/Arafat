@@ -6,7 +6,7 @@ import { ArrowDown, Camera } from "lucide-react";
 
 import { Button } from "@/components/ui/primitives";
 import { useI18n } from "./i18n";
-import { cardImageUrl } from "@/lib/images";
+import { cardImageUrl, imageSrcSet } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
 interface PhotographyHeroProps {
@@ -104,7 +104,9 @@ export function PhotographyHero({
           {heroImages.map((path, i) => (
             <img
               key={path}
-              src={cardImageUrl(path, 2000)}
+              src={cardImageUrl(path, 1920)}
+              srcSet={imageSrcSet(path)}
+              sizes="100vw"
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : "low"}

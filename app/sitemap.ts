@@ -1,15 +1,23 @@
 import type { MetadataRoute } from "next";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://example.com";
+import { getPublishedProjects } from "@/lib/db";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const site = getSiteUrl() ?? "";
   const now = new Date();
+  const projects = isSupabaseConfigured ? await getPublishedProjects().catch(() => []) : [];
   return [
-    { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/portfolio`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${site}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: `${site}/portfolio`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${site}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${site}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    ...projects.map((p) => ({
+      url: `${site}/portfolio/${p.slug}`,
+      lastModified: new Date(p.updated_at),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
   ];
 }

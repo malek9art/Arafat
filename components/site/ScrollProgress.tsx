@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * مؤشر تقدم التمرير في أعلى الصفحة — شريط برونزي دقيق
  * يعكس مدى التمرير عبر المحتوى. يلتزم بإعدادات تقليل الحركة.
  */
 export function ScrollProgress() {
+  const pathname = usePathname();
   const [progress, setProgress] = React.useState(0);
 
   React.useEffect(() => {
@@ -30,6 +32,8 @@ export function ScrollProgress() {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
+
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
     <div

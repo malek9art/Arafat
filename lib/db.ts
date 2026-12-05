@@ -201,57 +201,52 @@ export async function getGalleryImages(categorySlug?: string): Promise<GalleryIt
   try {
     const supabase = await createServiceClient();
 
-    // 1) المشاريع المنشورة (مع تصنيفها)
-    let projectsQuery = supabase
-      .from("projects")
-      .select("id, title, slug, category_id")
-      .eq("status", "published");
+    // 1) المشاريع المنشورة بترتيب لوحة التحكم + التصنيفات (بالتوازي)
+    const [{ data: projects, error: pErr }, { data: categories }] = await Promise.all([
+      supabase
+        .from("projects")
+        .select("id, title, slug, category_id")
+        .eq("status", "published")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false }),
+      supabase.from("categories").select("id, name, slug"),
+    ]);
+    if (pErr) throw new Error(pErr.message);
+    const catById = new Map((categories ?? []).map((c) => [c.id as string, c as Category]));
+
+    let list = projects ?? [];
     if (categorySlug) {
-      const { data: cats } = await supabase
-        .from("categories")
-        .select("id, slug")
-        .eq("slug", categorySlug);
-      const catIds = (cats ?? []).map((c) => c.id);
-      if (catIds.length === 0) return [];
-      projectsQuery = projectsQuery.in("category_id", catIds);
+      list = list.filter((p) => p.category_id && catById.get(p.category_id)?.slug === categorySlug);
     }
-    const { data: projects } = await projectsQuery;
-    if (!projects || projects.length === 0) return [];
+    if (list.length === 0) return [];
 
-    const projectIds = projects.map((p) => p.id);
-    const slugById = new Map(projects.map((p) => [p.id, p.slug as string]));
+    const projectById = new Map(list.map((p, index) => [p.id as string, { ...p, index }]));
 
-    // 2) التصنيفات
-    const { data: categories } = await supabase
-      .from("categories")
-      .select("id, name, slug");
-    const catById = new Map((categories ?? []).map((c) => [c.id, c as Category]));
-
-    // 3) الصور
+    // 2) الصور
     const { data: images, error } = await supabase
       .from("images")
       .select("*")
-      .in("project_id", projectIds)
-      .order("sort_order", { ascending: true });
+      .in("project_id", Array.from(projectById.keys()))
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
     if (error) throw new Error(error.message);
 
     return (images ?? [])
       .map((img) => {
-        const pid = slugById.get(img.project_id);
-        const project = projects.find((p) => p.id === img.project_id);
-        const cat = project?.category_id ? catById.get(project.category_id) : null;
+        const project = projectById.get(img.project_id)!;
+        const cat = project.category_id ? catById.get(project.category_id) : null;
         return {
           ...(img as ProjectImage),
-          project_title: (projects.find((p) => p.id === img.project_id)?.title ?? "") as string,
-          project_slug: pid ?? "",
+          project_title: project.title as string,
+          project_slug: project.slug as string,
           project_category: cat?.name ?? null,
           project_category_slug: cat?.slug ?? null,
-        } as GalleryItem;
+          _order: project.index,
+        };
       })
-      .sort((a, b) => {
-        const s1 = a.project_slug.localeCompare(b.project_slug);
-        return s1 !== 0 ? s1 : a.sort_order - b.sort_order;
-      });
+      .sort((a, b) => a._order - b._order || a.sort_order - b.sort_order)
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      .map(({ _order, ...rest }) => rest as GalleryItem);
   } catch (e) {
     if (isConnectionError(e)) return [];
     throw new Error(`getGalleryImages: ${(e as Error).message}`);
@@ -308,24 +303,23 @@ export async function getMessageById(id: string): Promise<ContactMessage | null>
 
 export async function getDashboardStats() {
   const supabase = await createServiceClient();
-
-  const [projects, images, messages] = await Promise.all([
-    supabase.from("projects").select("id, status", { count: "exact" }).then(
-      (r) => r.data ?? []
-    ),
-    supabase.from("images").select("id").then((r) => r.data ?? []),
-    supabase.from("contact_messages").select("id, status").then((r) => r.data ?? []),
+  // عدّ فقط (head) بدل جلب كل الصفوف
+  const count = (q: PromiseLike<{ count: number | null }>) => Promise.resolve(q).then((r) => r.count ?? 0);
+  const [totalProjects, publishedProjects, totalImages, totalMessages, newMessages] = await Promise.all([
+    count(supabase.from("projects").select("id", { count: "exact", head: true })),
+    count(supabase.from("projects").select("id", { count: "exact", head: true }).eq("status", "published")),
+    count(supabase.from("images").select("id", { count: "exact", head: true })),
+    count(supabase.from("contact_messages").select("id", { count: "exact", head: true })),
+    count(supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new")),
   ]);
 
-  const published = projects.filter((p) => p.status === "published").length;
-
   return {
-    totalProjects: projects.length,
-    publishedProjects: published,
-    draftProjects: projects.length - published,
-    totalImages: images.length,
-    totalMessages: messages.length,
-    newMessages: messages.filter((m) => m.status === "new").length,
+    totalProjects,
+    publishedProjects,
+    draftProjects: totalProjects - publishedProjects,
+    totalImages,
+    totalMessages,
+    newMessages,
   };
 }
 

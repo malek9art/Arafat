@@ -5,6 +5,9 @@ import { AdminNav } from "@/components/admin/AdminNav";
 import { getAdminUser, requireAdmin } from "@/lib/auth";
 import { getNewMessagesCount, getPendingTestimonialsCount } from "@/lib/db";
 
+// لوحة التحكم تعرض بيانات حيّة وتعتمد على جلسة الدخول — لا تخزين مؤقت أبدًا
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({
   children,
 }: {
@@ -36,9 +39,9 @@ export default async function AdminLayout({
 
       <div className="flex min-h-screen">
         <AdminNav newMessages={newMessages} pendingTestimonials={pendingTestimonials} email={user.email} />
-        <main className="min-w-0 flex-1 px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
+        <div className="min-w-0 flex-1 px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
           {children}
-        </main>
+        </div>
       </div>
     </div>
   );

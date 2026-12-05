@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
 
+// خط IBM Plex Sans Arabic مستضاف ذاتيًا (بدون طلبات خارجية تعيق عرض الصفحة).
+// العربية + اللاتينية فقط؛ المتصفح يحمّل ما يحتاجه حسب unicode-range.
+import "@fontsource/ibm-plex-sans-arabic/arabic-300.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-300.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-400.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-500.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-600.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
 import "./globals.css";
 
 import { Navbar } from "@/components/site/Navbar";
@@ -10,8 +22,9 @@ import { I18nProvider } from "@/components/site/i18n";
 import { JsonLd } from "@/components/site/JsonLd";
 import { getProfile, getSocialLinks } from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || undefined;
+const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
@@ -59,8 +72,11 @@ export const metadata: Metadata = {
   },
 };
 
-// إيقاف التجميع للصفحات التي تعتمد على بيانات قاعدة البيانات
-export const dynamic = "force-dynamic";
+// الصفحات العامة تُولَّد مسبقًا وتُخدم من شبكة Vercel (ISR) بدل استعلام
+// قاعدة البيانات في كل زيارة. أي تعديل من لوحة التحكم يُبطل الذاكرة فورًا
+// (lib/revalidate.ts)، وهذه المدة احتياط فقط. صفحات الإدارة ديناميكية دائمًا
+// لأنها تقرأ جلسة الدخول.
+export const revalidate = 3600;
 
 export default async function RootLayout({
   children,
@@ -75,17 +91,6 @@ export default async function RootLayout({
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
-        {/* خط IBM Plex Sans Arabic من Google Fonts — خط عربيّ احترافي مرخّص */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
         {/* الوضع الداكن كوضع افتراضي + لغة/اتجاه من التفضيل المحفوظ، بلا توهج */}
         <script
           dangerouslySetInnerHTML={{

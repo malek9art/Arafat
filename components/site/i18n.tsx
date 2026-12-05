@@ -125,8 +125,8 @@ const ar: Dict = {
 
   // نموذج التواصل
   "form.name": "الاسم",
-  "form.email": "البريد الإلكتروني",
-  "form.phone": "رقم التواصل",
+  "form.email": "البريد الإلكتروني (اختياري)",
+  "form.phone": "رقم الجوال (واتساب)",
   "form.eventType": "نوع المناسبة",
   "form.date": "تاريخ المناسبة",
   "form.location": "الموقع",
@@ -267,8 +267,8 @@ const en: Dict = {
   "footer.contactNeeded": "Contact details & social links: content needed from the photographer.",
 
   "form.name": "Name",
-  "form.email": "Email",
-  "form.phone": "Contact number",
+  "form.email": "Email (optional)",
+  "form.phone": "Mobile (WhatsApp)",
   "form.eventType": "Event type",
   "form.date": "Event date",
   "form.location": "Location",

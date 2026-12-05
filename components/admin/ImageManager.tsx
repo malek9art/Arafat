@@ -13,6 +13,8 @@ import {
   Check,
   ImageIcon,
   Loader2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import { Lightbox, toLightboxImages, type LightboxImage } from "@/components/site/Lightbox";
@@ -73,12 +75,17 @@ export function ImageManager({
     setError("");
     setProgress({ done: 0, total: list.length });
     const failed: string[] = [];
+    let lastError = "";
     for (let i = 0; i < list.length; i++) {
       try {
         const file = await compressImageForUpload(list[i]);
         const fd = new FormData();
         fd.append("files", file);
-        await uploadProjectImages(projectId, fd);
+        const res = await uploadProjectImages(projectId, fd);
+        if (!res.ok) {
+          failed.push(list[i].name);
+          lastError = res.error;
+        }
       } catch (err) {
         failed.push(list[i].name);
         console.error(actionErrorMessage(err, "upload failed"));
@@ -88,7 +95,7 @@ export function ImageManager({
     if (failed.length) {
       setError(
         failed.length === list.length
-          ? "تعذّر رفع الصور. تأكد من الاتصال وأن الملفات صور صالحة ثم حاول مجددًا."
+          ? lastError || "تعذّر رفع الصور. تأكد من الاتصال وأن الملفات صور صالحة ثم حاول مجددًا."
           : `تم رفع ${list.length - failed.length} من ${list.length}. تعذّر رفع: ${failed.join("، ")}`
       );
     }
@@ -114,12 +121,19 @@ export function ImageManager({
     const from = dragIndex;
     setDragIndex(null);
     if (from === null || from === target) return;
+    moveImage(from, target);
+  };
+
+  // إعادة الترتيب (سحب على الحاسوب، أو أزرار الأسهم على الجوال)
+  const moveImage = (from: number, to: number) => {
+    if (to < 0 || to >= items.length || from === to) return;
     const next = [...items];
     const [moved] = next.splice(from, 1);
-    next.splice(target, 0, moved);
+    next.splice(to, 0, moved);
     setItems(next);
-    void reorderImages(projectId, next.map((i) => i.id));
-    router.refresh();
+    reorderImages(projectId, next.map((i) => i.id))
+      .then(() => router.refresh())
+      .catch((err) => setError(actionErrorMessage(err, "تعذّر حفظ الترتيب.")));
   };
 
   const confirmDelete = async (img: ProjectImage) => {
@@ -219,7 +233,7 @@ export function ImageManager({
             <div>
               <p className="font-medium">اسحب الصور هنا أو انقر للاختيار</p>
               <p className="mt-1 text-xs text-fg/45">
-                رفع متعدد (حتى 30 صورة في المرة). تُصغَّر الصور وتُحسَّن تلقائيًا دون قصّ.
+                رفع متعدد (حتى 30 صورة في المرة). تُصغَّر الصور وتُحسَّن تلقائيًا دون قصّ، وأول صورة تصبح الغلاف إن لم يوجد.
               </p>
             </div>
           </>
@@ -281,7 +295,7 @@ export function ImageManager({
 
               {/* شارات */}
               <div className="absolute left-2 top-2 flex gap-1.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink-950/70 text-white/80 backdrop-blur-sm">
+                <span className="hidden h-7 w-7 items-center justify-center rounded-lg bg-ink-950/70 text-white/80 backdrop-blur-sm [@media(hover:hover)]:flex" title="اسحب لإعادة الترتيب">
                   <GripVertical className="h-3.5 w-3.5" />
                 </span>
                 {coverId === img.id && (
@@ -292,24 +306,50 @@ export function ImageManager({
                 )}
               </div>
 
-              {/* الإجراءات */}
-              <div className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between gap-2 bg-ink-950/85 p-2.5 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                <button
-                  type="button"
-                  onClick={() => setEditingId(img.id)}
-                  aria-label="تعديل بيانات الصورة"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 transition hover:bg-white/15"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => confirmDelete(img)}
-                  aria-label="حذف الصورة"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 transition hover:bg-red-500/30"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+              {/* الإجراءات: ظاهرة دائمًا على الشاشات اللمسية، وعند التمرير على الحاسوب */}
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-ink-950/85 p-1.5 transition-all duration-300 [@media(hover:hover)]:translate-y-full [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100">
+                <div className="flex items-center">
+                  <button
+                    type="button"
+                    onClick={() => moveImage(index, index - 1)}
+                    disabled={index === 0}
+                    aria-label="نقل الصورة للأمام"
+                    title="للأمام"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 transition hover:bg-white/15 disabled:opacity-30"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveImage(index, index + 1)}
+                    disabled={index === items.length - 1}
+                    aria-label="نقل الصورة للخلف"
+                    title="للخلف"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 transition hover:bg-white/15 disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="flex items-center">
+                  <button
+                    type="button"
+                    onClick={() => setEditingId(img.id)}
+                    aria-label="تعديل بيانات الصورة"
+                    title="تعديل"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 transition hover:bg-white/15"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => confirmDelete(img)}
+                    aria-label="حذف الصورة"
+                    title="حذف"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 transition hover:bg-red-500/30"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
 
               <button
@@ -328,7 +368,7 @@ export function ImageManager({
                     <Check className="h-3 w-3" /> الغلاف
                   </span>
                 ) : (
-                  "غطية"
+                  "اجعلها الغلاف"
                 )}
               </button>
             </div>
