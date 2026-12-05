@@ -8,6 +8,7 @@ import { updateProfile, updatePortrait } from "@/lib/actions/content";
 import { actionErrorMessage, compressImageForUpload } from "@/lib/client-image";
 import { cardImageUrl, portraitUrl as buildPortraitUrl } from "@/lib/images";
 import { cn } from "@/lib/utils";
+import { PROFILE_LIMITS } from "@/lib/limits";
 
 const MAX_HERO = 6;
 
@@ -58,14 +59,25 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
     setSuccess("");
     setLoading(true);
     try {
-      const res = await updateProfile(new FormData(e.currentTarget));
+      const form = e.currentTarget;
+      form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+      const res = await updateProfile(new FormData(form));
       if (res.ok) {
         setSuccess("تم حفظ الإعدادات — التغييرات ظاهرة الآن في الموقع.");
         setTimeout(() => setSuccess(""), 4000);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         setError(res.error);
+        // التمرير إلى الحقل المسبّب للخطأ وتمييزه
+        const field = res.field ? form.querySelector<HTMLElement>(`[name="${res.field}"]`) : null;
+        if (field && field.getAttribute("type") !== "hidden") {
+          field.setAttribute("aria-invalid", "true");
+          field.scrollIntoView({ behavior: "smooth", block: "center" });
+          field.focus({ preventScroll: true });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setError(actionErrorMessage(err, "تعذّر حفظ الإعدادات. تحقّق من الحقول وحاول مرة أخرى."));
     } finally {
@@ -100,7 +112,10 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
   return (
     <form onSubmit={handleSubmit} className="space-y-10">
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm text-red-600 dark:text-red-400">
+        <div
+          role="alert"
+          className="sticky top-3 z-20 rounded-xl border border-red-500/40 bg-red-50 px-4 py-3 text-sm text-red-700 shadow-lg dark:bg-red-950/95 dark:text-red-300"
+        >
           {error}
         </div>
       )}
@@ -119,6 +134,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
             <Input
               id="full_name"
               name="full_name"
+              maxLength={100}
               defaultValue={profile.full_name}
               required
             />
@@ -128,6 +144,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
             <Input
               id="professional_title"
               name="professional_title"
+              maxLength={150}
               defaultValue={profile.professional_title}
               required
             />
@@ -138,6 +155,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
           <Input
             id="tagline"
             name="tagline"
+            maxLength={300}
             defaultValue={profile.tagline ?? ""}
             placeholder="فلسفة مختصرة تظهر تحت اسمك"
           />
@@ -185,6 +203,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
             <Textarea
               id="intro_home"
               name="intro_home"
+              maxLength={1000}
               rows={3}
               defaultValue={profile.intro_home ?? ""}
               placeholder="نبذة مختصرة تظهر في قسم «عن المصور» بالصفحة الرئيسية"
@@ -195,6 +214,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
             <Textarea
               id="bio"
               name="bio"
+              maxLength={6000}
               rows={5}
               defaultValue={profile.bio ?? ""}
               placeholder="نبذة احترافية قابلة للتعديل تظهر في صفحة عن المصور"
@@ -205,6 +225,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
             <Textarea
               id="philosophy"
               name="philosophy"
+              maxLength={6000}
               rows={5}
               defaultValue={profile.philosophy ?? ""}
               placeholder="تصف فلسفتك وأسلوبك في التصوير"
@@ -219,7 +240,11 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
               rows={4}
               defaultValue={profile.services.join("\n")}
               placeholder={"جلسات تصوير شخصية\nتصوير أزياء\nتصوير سفر"}
+              aria-describedby="services-hint"
             />
+            <p id="services-hint" className="mt-1.5 text-xs text-fg/45">
+              اضغط Enter لبدء نوع جديد · حتى {PROFILE_LIMITS.services} سطرًا، وكل سطر حتى {PROFILE_LIMITS.serviceLine} حرف.
+            </p>
           </div>
           <div>
             <Label htmlFor="experience">الخبرات والإنجازات (سطر لكل بند)</Label>
@@ -228,8 +253,12 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
               name="experience"
               rows={4}
               defaultValue={profile.experience.join("\n")}
+              aria-describedby="experience-hint"
               placeholder="اكتب هنا أي خبرات أو إنجازات مقدمة (فارغ افتراضيًا)"
             />
+            <p id="experience-hint" className="mt-1.5 text-xs text-fg/45">
+              حتى {PROFILE_LIMITS.experience} سطرًا، وكل سطر حتى {PROFILE_LIMITS.experienceLine} حرف.
+            </p>
           </div>
         </div>
       </section>
@@ -245,6 +274,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
             <Input
               id="contact_email"
               name="contact_email"
+              maxLength={120}
               type="email"
               defaultValue={profile.contact_email ?? ""}
               placeholder="hello@example.com"
@@ -255,6 +285,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
             <Input
               id="contact_phone"
               name="contact_phone"
+              maxLength={30}
               defaultValue={profile.contact_phone ?? ""}
               placeholder="05xxxxxxxx"
             />
@@ -287,6 +318,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
             <Input
               id="hero_title"
               name="hero_title"
+              maxLength={200}
               defaultValue={profile.hero_title ?? ""}
               placeholder="اسم المصور أو عبارة مؤثرة"
             />
@@ -296,6 +328,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
             <Textarea
               id="hero_subtitle"
               name="hero_subtitle"
+              maxLength={800}
               rows={3}
               defaultValue={profile.hero_subtitle ?? ""}
               placeholder="وصف إضافي يظهر في قسم البطل"

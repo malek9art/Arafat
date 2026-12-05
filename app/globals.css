@@ -149,6 +149,9 @@ body {
   .input-base {
     @apply w-full rounded-lg border border-fg/15 bg-transparent px-4 py-3 text-sm text-fg outline-none transition placeholder:text-fg/50 focus:border-accent/60 focus:ring-1 focus:ring-accent/30;
   }
+  .input-base[aria-invalid="true"] {
+    @apply border-red-500/70 ring-1 ring-red-500/40;
+  }
   .label-base {
     @apply mb-2 block text-xs font-medium tracking-wide text-fg/70;
   }

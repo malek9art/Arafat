@@ -7,7 +7,7 @@ import { createServiceClient, getRequestMeta } from "../supabase/server";
 import { revalidatePublic } from "../revalidate";
 import { processAndUploadImage, removeStoredImages } from "../image-processing";
 import { requireAdmin } from "../auth";
-import { projectSchema, imageMetaSchema } from "../validation";
+import { projectSchema, imageMetaSchema, describeValidationError } from "../validation";
 import { slugify } from "../utils";
 import type { ProjectInput } from "../validation";
 
@@ -15,13 +15,33 @@ import type { ProjectInput } from "../validation";
  * إدارة المشاريع
  * ------------------------------------------------------------------ */
 
-export async function createProject(formData: FormData) {
+type ActionResult = { ok: true } | { ok: false; error: string; field?: string };
+
+const PROJECT_FIELD_LABELS: Record<string, string> = {
+  title: "عنوان المشروع",
+  slug: "الرابط",
+  description: "الوصف",
+  category_id: "التصنيف",
+  project_date: "تاريخ المشروع",
+  status: "الحالة",
+  sort_order: "الترتيب",
+};
+
+const IMAGE_FIELD_LABELS: Record<string, string> = {
+  title: "عنوان الصورة",
+  description: "وصف الصورة",
+  alt_text: "النص البديل",
+};
+
+export async function createProject(formData: FormData): Promise<ActionResult> {
   await requireAdmin();
   const raw = Object.fromEntries(formData.entries());
-  const input = projectSchema.parse({
+  const parsed = projectSchema.safeParse({
     ...raw,
     sort_order: raw.sort_order ? Number(raw.sort_order) : 0,
-  }) as ProjectInput;
+  });
+  if (!parsed.success) return { ok: false, ...describeValidationError(parsed.error, PROJECT_FIELD_LABELS) };
+  const input = parsed.data as ProjectInput;
 
   const supabase = await createServiceClient();
   const slug = input.slug ? input.slug : slugify(input.title);
@@ -45,20 +65,25 @@ export async function createProject(formData: FormData) {
     status: input.status,
     sort_order: input.sort_order ?? 0,
   });
-  if (error) throw new Error(`إنشاء المشروع فشل: ${error.message}`);
+  if (error) {
+    console.error("createProject failed:", error.message);
+    return { ok: false, error: "تعذّر إنشاء المشروع. حاول مرة أخرى." };
+  }
 
   revalidatePath("/admin/projects");
   revalidatePublic();
   redirect("/admin/projects");
 }
 
-export async function updateProject(projectId: string, formData: FormData) {
+export async function updateProject(projectId: string, formData: FormData): Promise<ActionResult> {
   await requireAdmin();
   const raw = Object.fromEntries(formData.entries());
-  const input = projectSchema.parse({
+  const parsed = projectSchema.safeParse({
     ...raw,
     sort_order: raw.sort_order ? Number(raw.sort_order) : 0,
-  }) as ProjectInput;
+  });
+  if (!parsed.success) return { ok: false, ...describeValidationError(parsed.error, PROJECT_FIELD_LABELS) };
+  const input = parsed.data as ProjectInput;
 
   const supabase = await createServiceClient();
 
@@ -84,7 +109,10 @@ export async function updateProject(projectId: string, formData: FormData) {
       sort_order: input.sort_order ?? 0,
     })
     .eq("id", projectId);
-  if (error) throw new Error(`تحديث المشروع فشل: ${error.message}`);
+  if (error) {
+    console.error("updateProject failed:", error.message);
+    return { ok: false, error: "تعذّر حفظ المشروع. حاول مرة أخرى." };
+  }
 
   revalidatePath("/admin/projects");
   revalidatePublic();
@@ -217,14 +245,16 @@ export async function uploadProjectImages(
   return { ok: true, count };
 }
 
-export async function updateImageMeta(imageId: string, formData: FormData) {
+export async function updateImageMeta(imageId: string, formData: FormData): Promise<ActionResult> {
   await requireAdmin();
-  const input = imageMetaSchema.parse({
+  const parsed = imageMetaSchema.safeParse({
     id: imageId,
     title: (formData.get("title") as string) ?? "",
     description: (formData.get("description") as string) ?? "",
     alt_text: (formData.get("alt_text") as string) ?? "",
   });
+  if (!parsed.success) return { ok: false, ...describeValidationError(parsed.error, IMAGE_FIELD_LABELS) };
+  const input = parsed.data;
 
   const supabase = await createServiceClient();
   const { error } = await supabase
@@ -235,10 +265,14 @@ export async function updateImageMeta(imageId: string, formData: FormData) {
       alt_text: input.alt_text || null,
     })
     .eq("id", input.id);
-  if (error) throw new Error(`تحديث بيانات الصورة فشل: ${error.message}`);
+  if (error) {
+    console.error("updateImageMeta failed:", error.message);
+    return { ok: false, error: "تعذّر حفظ بيانات الصورة. حاول مرة أخرى." };
+  }
   revalidatePath("/admin/images");
   revalidatePath(`/admin/projects`);
   revalidatePublic();
+  return { ok: true };
 }
 
 export async function deleteImage(imageId: string, storagePath: string) {

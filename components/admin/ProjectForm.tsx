@@ -60,10 +60,11 @@ export function ProjectForm({ project, categories }: ProjectFormProps) {
     fd.set("sort_order", sortOrder || "0");
 
     try {
-      if (isEdit && project) {
-        await updateProject(project.id, fd);
-      } else {
-        await createProject(fd);
+      const res = isEdit && project ? await updateProject(project.id, fd) : await createProject(fd);
+      // عند النجاح يحدث تحويل تلقائي؛ نصل هنا فقط عند وجود خطأ
+      if (res && !res.ok) {
+        setError(res.error);
+        setLoading(false);
       }
     } catch (err) {
       setError(actionErrorMessage(err, "حدث خطأ. جرّب مرة أخرى."));

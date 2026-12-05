@@ -8,6 +8,7 @@ import { processAndUploadImage, removeStoredImages } from "../image-processing";
 import { requireAdmin } from "../auth";
 import {
   categorySchema,
+  describeValidationError,
   profileSchema,
   socialSchema,
   type ProfileInput,
@@ -27,7 +28,7 @@ import {
 
 export async function updateProfile(
   formData: FormData
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<{ ok: true } | { ok: false; error: string; field?: string }> {
   const profile = await requireAdmin();
 
   const raw = Object.fromEntries(formData.entries());
@@ -56,9 +57,7 @@ export async function updateProfile(
     hero_images: heroImages,
   });
   if (!parsed.success) {
-    const issue = parsed.error.issues[0];
-    const field = PROFILE_FIELD_LABELS[String(issue?.path?.[0] ?? "")] ?? "أحد الحقول";
-    return { ok: false, error: `تحقّق من «${field}»: ${issue?.message ?? "قيمة غير صحيحة"}` };
+    return { ok: false, ...describeValidationError(parsed.error, PROFILE_FIELD_LABELS) };
   }
   const input = parsed.data as ProfileInput;
   if (input.whatsapp_url && !/^https:\/\/(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\//i.test(input.whatsapp_url)) {
@@ -96,14 +95,14 @@ export async function updateProfile(
 }
 
 const PROFILE_FIELD_LABELS: Record<string, string> = {
-  full_name: "الاسم الكامل",
+  full_name: "الاسم",
   professional_title: "المسمى المهني",
-  tagline: "الشعار",
+  tagline: "العبارة المختصرة",
   intro_home: "مقدمة الصفحة الرئيسية",
   bio: "النبذة",
   philosophy: "الفلسفة",
-  services: "الخدمات",
-  experience: "الخبرات",
+  services: "أنواع التصوير",
+  experience: "الخبرات والإنجازات",
   contact_email: "البريد الإلكتروني",
   contact_phone: "رقم الهاتف",
   whatsapp_url: "واتساب",
@@ -164,15 +163,32 @@ export async function updatePortrait(
  * التصنيفات
  * ------------------------------------------------------------------ */
 
-export async function createCategory(formData: FormData) {
+type ActionResult = { ok: true } | { ok: false; error: string; field?: string };
+
+const CATEGORY_FIELD_LABELS: Record<string, string> = {
+  name: "اسم التصنيف",
+  slug: "الرابط",
+  description: "الوصف",
+  sort_order: "الترتيب",
+};
+
+function categoryDbError(error: { code?: string; message: string }, fallback: string) {
+  if (error.code === "23505") return "يوجد تصنيف آخر بنفس الاسم أو الرابط.";
+  console.error(fallback, error.message);
+  return fallback;
+}
+
+export async function createCategory(formData: FormData): Promise<ActionResult> {
   await requireAdmin();
   const raw = Object.fromEntries(formData.entries()) as Record<string, string>;
-  const input = categorySchema.parse({
+  const parsed = categorySchema.safeParse({
     name: raw.name,
-    slug: raw.slug ? raw.slug : slugify(raw.name),
+    slug: raw.slug ? raw.slug : slugify(raw.name ?? ""),
     description: raw.description ?? "",
     sort_order: raw.sort_order ? Number(raw.sort_order) : 0,
   });
+  if (!parsed.success) return { ok: false, ...describeValidationError(parsed.error, CATEGORY_FIELD_LABELS) };
+  const input = parsed.data;
 
   const supabase = await createServiceClient();
   const { error } = await supabase.from("categories").insert({
@@ -181,20 +197,23 @@ export async function createCategory(formData: FormData) {
     description: input.description || null,
     sort_order: input.sort_order ?? 0,
   });
-  if (error) throw new Error(`إنشاء التصنيف فشل: ${error.message}`);
+  if (error) return { ok: false, error: categoryDbError(error, "تعذّر إنشاء التصنيف.") };
   revalidatePath("/admin", "layout");
   revalidatePublic();
+  return { ok: true };
 }
 
-export async function updateCategory(categoryId: string, formData: FormData) {
+export async function updateCategory(categoryId: string, formData: FormData): Promise<ActionResult> {
   await requireAdmin();
   const raw = Object.fromEntries(formData.entries()) as Record<string, string>;
-  const input = categorySchema.parse({
+  const parsed = categorySchema.safeParse({
     name: raw.name,
-    slug: raw.slug ? raw.slug : slugify(raw.name),
+    slug: raw.slug ? raw.slug : slugify(raw.name ?? ""),
     description: raw.description ?? "",
     sort_order: raw.sort_order ? Number(raw.sort_order) : 0,
   });
+  if (!parsed.success) return { ok: false, ...describeValidationError(parsed.error, CATEGORY_FIELD_LABELS) };
+  const input = parsed.data;
 
   const supabase = await createServiceClient();
   const { error } = await supabase
@@ -206,9 +225,10 @@ export async function updateCategory(categoryId: string, formData: FormData) {
       sort_order: input.sort_order ?? 0,
     })
     .eq("id", categoryId);
-  if (error) throw new Error(`تحديث التصنيف فشل: ${error.message}`);
+  if (error) return { ok: false, error: categoryDbError(error, "تعذّر تحديث التصنيف.") };
   revalidatePath("/admin", "layout");
   revalidatePublic();
+  return { ok: true };
 }
 
 export async function deleteCategory(categoryId: string) {
@@ -252,8 +272,6 @@ export async function ensureServiceCategories(): Promise<{ ok: true } | { ok: fa
  * تُرجع { ok, error } بدل رمي الأخطاء حتى تظهر الرسالة للمدير بوضوح
  * (أخطاء Server Actions المرمية تُخفى في الإنتاج).
  * ------------------------------------------------------------------ */
-
-type ActionResult = { ok: true } | { ok: false; error: string };
 
 function parseSocial(formData: FormData):
   | { ok: true; platform: SocialPlatformKey; url: string }

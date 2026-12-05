@@ -166,7 +166,11 @@ export function ImageManager({
     const fd = new FormData(e.currentTarget);
     const id = fd.get("id") as string;
     try {
-      await updateImageMeta(id, fd);
+      const res = await updateImageMeta(id, fd);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
       setEditingId(null);
       router.refresh();
     } catch (err) {

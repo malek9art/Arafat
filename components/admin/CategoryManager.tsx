@@ -47,7 +47,11 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
     setError("");
     const form = e.currentTarget;
     try {
-      await createCategory(new FormData(form));
+      const res = await createCategory(new FormData(form));
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
       form.reset();
       refresh();
     } catch (err) {
@@ -67,7 +71,11 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
     if (!slugTouched) fd.set("slug", slugify(name));
     else fd.set("slug", slug);
     try {
-      await updateCategory(id, fd);
+      const res = await updateCategory(id, fd);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
       setExpandedId(null);
       refresh();
     } catch (err) {
