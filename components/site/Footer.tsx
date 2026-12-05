@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { useI18n } from "./i18n";
 import { SocialIcon } from "./SocialIcon";
@@ -16,6 +17,7 @@ export function Footer({
   socialLinks: SocialLink[];
 }) {
   const { t, locale } = useI18n();
+  const pathname = usePathname();
   const year = new Date().getFullYear();
 
   const specialties = [
@@ -31,6 +33,8 @@ export function Footer({
     { href: "/about", label: t("nav.about") },
     { href: "/contact", label: t("nav.contact") },
   ];
+
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
     <footer className="border-t border-fg/12 bg-bg">

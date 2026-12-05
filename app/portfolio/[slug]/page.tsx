@@ -1,4 +1,4 @@
-import { cardImageUrl } from "@/lib/images";
+import { originalImageUrl } from "@/lib/images";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -17,13 +17,28 @@ import {
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 
+// صفحات المشاريع تُولَّد عند أول زيارة ثم تُخدم من الذاكرة المؤقتة (ISR)،
+// وتُبطَل تلقائيًا عند تعديل المشروع أو صوره من لوحة التحكم.
+/** الروابط العربية قد تصل مُرمَّزة (%D8%…) */
+function safeDecode(v: string) {
+  try {
+    return decodeURIComponent(v);
+  } catch {
+    return v;
+  }
+}
+
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   if (!isSupabaseConfigured) return { title: "المشروع" };
-  const { slug } = await params;
+  const slug = safeDecode((await params).slug);
   const project = await getProjectBySlug(slug);
   if (!project) return { title: "المشروع" };
   return {
@@ -35,7 +50,7 @@ export async function generateMetadata({
       description: project.description ?? undefined,
       type: "article",
       ...(project.cover_image_path
-        ? { images: [{ url: cardImageUrl(project.cover_image_path, 1200), alt: project.title }] }
+        ? { images: [{ url: originalImageUrl(project.cover_image_path), alt: project.title }] }
         : {}),
     },
   };
@@ -50,7 +65,7 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  const { slug } = await params;
+  const slug = safeDecode((await params).slug);
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
 

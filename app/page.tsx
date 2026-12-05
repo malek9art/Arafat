@@ -40,6 +40,23 @@ export default async function HomePage() {
     }
   }
 
+  // تقليل حجم الصفحة: نرسل للمتصفح فقط ما يحتاجه المعرض المختصر
+  // (أول 12 صورة للكل + أول 12 لكل تصنيف)، ونُظهر التصنيفات التي فيها صور فقط.
+  const FEATURED_LIMIT = 12;
+  const featuredIds = new Set(gallery.slice(0, FEATURED_LIMIT).map((g) => g.id));
+  const perCategory = new Map<string, number>();
+  for (const g of gallery) {
+    const slug = g.project_category_slug;
+    if (!slug) continue;
+    const n = perCategory.get(slug) ?? 0;
+    if (n < FEATURED_LIMIT) {
+      featuredIds.add(g.id);
+      perCategory.set(slug, n + 1);
+    }
+  }
+  const featuredItems = gallery.filter((g) => featuredIds.has(g.id));
+  const featuredCategories = categories.filter((c) => perCategory.has(c.slug));
+
   return (
     <>
       <PhotographyHero
@@ -54,7 +71,7 @@ export default async function HomePage() {
       <Services visuals={visuals} />
 
       {/* ===== معرض الأعمال المختارة (قابل للتصفية) ===== */}
-      <FeaturedGallery items={gallery} categories={categories} />
+      <FeaturedGallery items={featuredItems} categories={featuredCategories} limit={FEATURED_LIMIT} />
 
       {/* ===== عن المصور ===== */}
       <section className="container-luxe py-22 sm:py-26">

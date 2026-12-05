@@ -13,18 +13,16 @@ export const metadata = {
   alternates: { canonical: "/portfolio" },
 };
 
-export default async function PortfolioPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
-  const { category } = await searchParams;
-  const categorySlug = category ?? undefined;
-
-  const [categories, items] = await Promise.all([
+export default async function PortfolioPage() {
+  // نحمّل كل الصور المنشورة مرة واحدة؛ التصفية حسب التصنيف تتم فوريًا في المتصفح
+  // (?category=…) فتبقى الصفحة ثابتة وسريعة ومخزّنة على الشبكة.
+  const [allCategories, items] = await Promise.all([
     isSupabaseConfigured ? getCategories() : Promise.resolve([]),
-    isSupabaseConfigured ? getGalleryImages(categorySlug) : Promise.resolve([]),
+    isSupabaseConfigured ? getGalleryImages() : Promise.resolve([]),
   ]);
+  // إظهار التصنيفات التي تحتوي صورًا فقط (لا أزرار تقود لصفحة فارغة)
+  const used = new Set(items.map((i) => i.project_category_slug).filter(Boolean));
+  const categories = allCategories.filter((c) => used.has(c.slug));
 
   return (
     <div className="container-luxe pt-16 sm:pt-24">

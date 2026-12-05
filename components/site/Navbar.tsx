@@ -34,6 +34,9 @@ export function Navbar({ siteName = "عرفات المقرعي" }: { siteName?: 
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // لوحة التحكم لها تنقّلها الخاص
+  if (pathname?.startsWith("/admin")) return null;
+
   return (
     <header
       className={cn(

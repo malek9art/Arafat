@@ -24,6 +24,14 @@ const statusLabel: Record<MessageStatus, string> = {
   done: "مكتملة",
 };
 
+const SERVICE_LABELS: Record<string, string> = {
+  events: "فعاليات",
+  bts: "كواليس",
+  celebrations: "احتفالات",
+  conferences: "مؤتمرات",
+  other: "أخرى",
+};
+
 export function MessageList({
   messages,
 }: {
@@ -39,7 +47,7 @@ export function MessageList({
         const q = search.toLowerCase();
         return (
           m.name.toLowerCase().includes(q) ||
-          m.email.toLowerCase().includes(q) ||
+          (m.email ?? "").toLowerCase().includes(q) ||
           m.message.toLowerCase().includes(q)
         );
       }
@@ -140,9 +148,9 @@ export function MessageList({
                     </Badge>
                   </div>
                   <p className="mt-1 text-xs text-fg/45">
-                    {msg.email}
-                    {msg.phone ? ` · ${msg.phone}` : ""}
-                    {msg.service_type ? ` · ${msg.service_type}` : ""}
+                    {[msg.phone, msg.email, msg.service_type ? SERVICE_LABELS[msg.service_type] ?? msg.service_type : null, msg.event_date]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

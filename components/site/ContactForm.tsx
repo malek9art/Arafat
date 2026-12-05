@@ -19,30 +19,28 @@ export function ContactForm(_props: { profileEmail?: string | null }) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // نحفظ مرجع النموذج قبل أي await: e.currentTarget يصبح null بعد انتهاء الحدث،
+    // وكان استدعاء reset() عليه يُظهر رسالة خطأ للزائر رغم وصول طلبه بنجاح.
+    const form = e.currentTarget;
     setStatus("loading");
     setErrorMsg("");
     try {
-      const fd = new FormData(e.currentTarget);
-      const result = await sendContactMessage(fd);
-      if (result.silent) {
-        // محاولة سبام — نتصرف كأن النجاح
-        setStatus("success");
-        e.currentTarget.reset();
-        return;
-      }
+      const result = await sendContactMessage(new FormData(form));
       if (result.ok) {
         setStatus("success");
-        e.currentTarget.reset();
+        form.reset();
       } else {
         setStatus("error");
         setErrorMsg(result.error || t("form.errorGeneric"));
       }
-    } catch (err) {
+    } catch {
       setStatus("error");
-      setErrorMsg(
-        err instanceof Error ? err.message : t("form.errorGeneric")
-      );
+      setErrorMsg(t("form.errorGeneric"));
     }
+    // إظهار رسالة النتيجة (أعلى النموذج) للزائر
+    requestAnimationFrame(() =>
+      form.parentElement?.scrollIntoView({ behavior: "smooth", block: "start" })
+    );
   };
 
   return (
@@ -90,7 +88,6 @@ export function ContactForm(_props: { profileEmail?: string | null }) {
               id="email"
               name="email"
               type="email"
-              required
               autoComplete="email"
               dir="ltr"
               placeholder="you@example.com"

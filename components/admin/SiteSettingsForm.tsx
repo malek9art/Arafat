@@ -1,11 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { Save } from "lucide-react";
+import { Check, Save } from "lucide-react";
 
 import { Button, Input, Label, Textarea } from "@/components/ui/primitives";
 import { updateProfile, updatePortrait } from "@/lib/actions/content";
 import { actionErrorMessage, compressImageForUpload } from "@/lib/client-image";
+import { cardImageUrl, portraitUrl as buildPortraitUrl } from "@/lib/images";
+import { cn } from "@/lib/utils";
+
+const MAX_HERO = 6;
+
+export interface HeroImageOption {
+  storage_path: string;
+  label: string;
+}
 
 interface SiteSettingsFormProps {
   profile: {
@@ -25,17 +34,22 @@ interface SiteSettingsFormProps {
     hero_images: string[];
     portrait_path: string | null;
   };
+  /** صور المشاريع المتاحة لاختيار صور واجهة الصفحة الرئيسية */
+  heroOptions?: HeroImageOption[];
 }
 
-export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
+export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsFormProps) {
+  const [hero, setHero] = React.useState<string[]>(profile.hero_images);
+  const toggleHero = (path: string) =>
+    setHero((cur) =>
+      cur.includes(path) ? cur.filter((p) => p !== path) : cur.length >= MAX_HERO ? cur : [...cur, path]
+    );
   const [loading, setLoading] = React.useState(false);
   const [portraitLoading, setPortraitLoading] = React.useState(false);
   const [error, setError] = React.useState("");
   const [success, setSuccess] = React.useState("");
   const [portraitUrl, setPortraitUrl] = React.useState(
-    profile.portrait_path
-      ? `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/images/${profile.portrait_path}`
-      : null
+    profile.portrait_path ? buildPortraitUrl(profile.portrait_path, 640) : null
   );
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -44,9 +58,14 @@ export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
     setSuccess("");
     setLoading(true);
     try {
-      await updateProfile(new FormData(e.currentTarget));
-      setSuccess("تم حفظ الإعدادات بنجاح.");
-      setTimeout(() => setSuccess(""), 3000);
+      const res = await updateProfile(new FormData(e.currentTarget));
+      if (res.ok) {
+        setSuccess("تم حفظ الإعدادات — التغييرات ظاهرة الآن في الموقع.");
+        setTimeout(() => setSuccess(""), 4000);
+      } else {
+        setError(res.error);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setError(actionErrorMessage(err, "تعذّر حفظ الإعدادات. تحقّق من الحقول وحاول مرة أخرى."));
     } finally {
@@ -62,10 +81,12 @@ export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
     try {
       const fd = new FormData();
       fd.append("portrait", await compressImageForUpload(file, 2000));
-      const path = await updatePortrait(fd);
-      setPortraitUrl(
-        `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/images/${path}`
-      );
+      const res = await updatePortrait(fd);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setPortraitUrl(buildPortraitUrl(res.path, 640));
       setSuccess("تم تحديث الصورة الشخصية.");
       setTimeout(() => setSuccess(""), 3000);
     } catch (err) {
@@ -239,19 +260,24 @@ export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
             />
           </div>
           <div className="sm:col-span-2">
-            <Label htmlFor="whatsapp_url">رابط واتساب</Label>
+            <Label htmlFor="whatsapp_url">رقم واتساب</Label>
             <Input
               id="whatsapp_url"
               name="whatsapp_url"
+              dir="ltr"
+              inputMode="tel"
               defaultValue={profile.whatsapp_url ?? ""}
-              placeholder="https://wa.me/9665xxxxxxx"
+              placeholder="05XXXXXXXX"
             />
+            <p className="mt-1.5 text-xs text-fg/45">
+              اكتب الرقم فقط (05… أو ‎+966…) وسيتحوّل تلقائيًا إلى رابط محادثة wa.me.
+            </p>
           </div>
         </div>
       </section>
 
       {/* إعدادات الصفحة الرئيسية */}
-      <section>
+      <section id="hero" className="scroll-mt-24">
         <h3 className="mb-5 text-lg font-medium tracking-wide">
           إعدادات الصفحة الرئيسية
         </h3>
@@ -275,19 +301,66 @@ export function SiteSettingsForm({ profile }: SiteSettingsFormProps) {
               placeholder="وصف إضافي يظهر في قسم البطل"
             />
           </div>
-          <div>
-            <Label htmlFor="hero_images">صور البطل (مسارات التخزين، سطر لكل صورة)</Label>
-            <Textarea
-              id="hero_images"
-              name="hero_images"
-              rows={3}
-              defaultValue={profile.hero_images.join("\n")}
-              placeholder="مسارات صور Storage (مثل project-id/xxx.jpg) — يمكن إضافتها من إدارة الصور"
-            />
-            <p className="mt-1.5 text-xs text-fg/45">
-              اترك فارغًا لبطل كتابي أنيق عند عدم رفع صور.
+          <fieldset>
+            <legend className="mb-1.5 block text-sm font-medium text-fg/80">
+              صور الواجهة الرئيسية{" "}
+              <span className="text-fg/45">({hero.length} من {MAX_HERO})</span>
+            </legend>
+            <p className="mb-3 text-xs text-fg/45">
+              اضغط على الصور لاختيارها بالترتيب الذي تريده. تُعرض بالتناوب في أعلى الصفحة الرئيسية.
+              اتركها بدون اختيار لواجهة كتابية أنيقة.
             </p>
-          </div>
+            <input type="hidden" name="hero_images" value={hero.join("\n")} />
+            {heroOptions.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-fg/20 px-4 py-6 text-center text-sm text-fg/55">
+                لا توجد صور بعد. ارفع صورًا داخل أي مشروع ثم عُد لاختيارها هنا.
+              </p>
+            ) : (
+              <div className="grid max-h-[26rem] grid-cols-3 gap-2 overflow-y-auto rounded-xl border border-fg/10 p-2 sm:grid-cols-4">
+                {heroOptions.map((opt) => {
+                  const order = hero.indexOf(opt.storage_path);
+                  const selected = order >= 0;
+                  return (
+                    <button
+                      key={opt.storage_path}
+                      type="button"
+                      onClick={() => toggleHero(opt.storage_path)}
+                      aria-pressed={selected}
+                      title={opt.label}
+                      disabled={!selected && hero.length >= MAX_HERO}
+                      className={cn(
+                        "relative overflow-hidden rounded-lg border-2 transition disabled:cursor-not-allowed disabled:opacity-40",
+                        selected ? "border-accent" : "border-transparent hover:border-fg/30"
+                      )}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cardImageUrl(opt.storage_path, 300)}
+                        alt={opt.label}
+                        loading="lazy"
+                        className="aspect-square w-full object-cover"
+                      />
+                      {selected && (
+                        <span className="absolute right-1.5 top-1.5 flex h-6 min-w-6 items-center justify-center gap-0.5 rounded-full bg-accent px-1.5 text-2xs font-semibold text-on-accent">
+                          <Check className="h-3 w-3" aria-hidden />
+                          {order + 1}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {hero.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setHero([])}
+                className="mt-2 text-xs text-fg/55 underline-offset-4 hover:text-fg hover:underline"
+              >
+                إلغاء اختيار كل الصور
+              </button>
+            )}
+          </fieldset>
         </div>
       </section>
 

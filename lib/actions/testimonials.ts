@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidatePublic } from "../revalidate";
 
 import { createServiceClient, getRequestMeta } from "../supabase/server";
 import { requireAdmin } from "../auth";
@@ -80,7 +81,7 @@ export async function submitTestimonial(formData: FormData): Promise<Result> {
  * ------------------------------------------------------------------ */
 
 function revalidateAll() {
-  revalidatePath("/");
+  revalidatePublic();
   revalidatePath("/admin", "layout");
   revalidatePath("/admin/testimonials");
 }

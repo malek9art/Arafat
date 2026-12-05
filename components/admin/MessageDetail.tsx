@@ -1,7 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
+import { Mail, MessageCircle, Phone } from "lucide-react";
 import { actionErrorMessage } from "@/lib/client-image";
+import { buildSocialUrl } from "@/lib/social";
 
 import { Button, Card } from "@/components/ui/primitives";
 import { deleteMessage, updateMessageStatus } from "@/lib/actions/messages";
@@ -14,14 +17,32 @@ const statusLabel: Record<MessageStatus, string> = {
   done: "مكتملة",
 };
 
-export function MessageDetail({ message }: { message: ContactMessage }) {
-  const [pending, setPending] = React.useState(false);
+const SERVICE_LABELS: Record<string, string> = {
+  events: "تصوير الفعاليات",
+  bts: "تصوير الكواليس",
+  celebrations: "الاحتفالات",
+  conferences: "المؤتمرات",
+  other: "أخرى",
+};
 
-  const handleStatus = async (status: MessageStatus) => {
+export function MessageDetail({ message }: { message: ContactMessage }) {
+  const router = useRouter();
+  const [pending, setPending] = React.useState(false);
+  const [status, setStatus] = React.useState<MessageStatus>(message.status);
+  React.useEffect(() => setStatus(message.status), [message.status]);
+
+  const whatsapp = message.phone ? buildSocialUrl("whatsapp", message.phone) : "";
+  const greeting = encodeURIComponent(`مرحبًا ${message.name}، شكرًا لتواصلك مع عرفات المقرعي بخصوص طلب التصوير.`);
+
+  const handleStatus = async (next: MessageStatus) => {
     setPending(true);
+    const prev = status;
+    setStatus(next);
     try {
-      await updateMessageStatus(message.id, status);
+      await updateMessageStatus(message.id, next);
+      router.refresh();
     } catch (err) {
+      setStatus(prev);
       window.alert(actionErrorMessage(err, "تعذّر إتمام العملية. حاول مرة أخرى."));
     } finally {
       setPending(false);
@@ -33,7 +54,8 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
     setPending(true);
     try {
       await deleteMessage(message.id);
-      window.location.href = "/admin/messages";
+      router.push("/admin/messages");
+      router.refresh();
     } catch (err) {
       window.alert(actionErrorMessage(err, "تعذّر إتمام العملية. حاول مرة أخرى."));
       setPending(false);
@@ -41,12 +63,12 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
   };
 
   const rows: { label: string; value: string }[] = [
-    { label: "البريد الإلكتروني", value: message.email },
+    ...(message.email ? [{ label: "البريد الإلكتروني", value: message.email }] : []),
     ...(message.phone
       ? [{ label: "رقم الهاتف", value: message.phone }]
       : []),
     ...(message.service_type
-      ? [{ label: "نوع الخدمة", value: message.service_type }]
+      ? [{ label: "نوع المناسبة", value: SERVICE_LABELS[message.service_type] ?? message.service_type }]
       : []),
     ...(message.event_date
       ? [{ label: "تاريخ المناسبة", value: message.event_date }]
@@ -79,6 +101,39 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
               </div>
             ))}
           </dl>
+
+          {/* ردّ سريع */}
+          <div className="mt-6 flex flex-wrap gap-2 border-t border-fg/10 pt-5">
+            {whatsapp && (
+              <a
+                href={`${whatsapp}?text=${greeting}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+                رد عبر واتساب
+              </a>
+            )}
+            {message.phone && (
+              <a
+                href={`tel:${message.phone.replace(/\s+/g, "")}`}
+                className="inline-flex items-center gap-2 rounded-full border border-fg/15 px-4 py-2 text-sm transition hover:border-fg/40"
+              >
+                <Phone className="h-4 w-4" aria-hidden />
+                اتصال
+              </a>
+            )}
+            {message.email && (
+              <a
+                href={`mailto:${message.email}`}
+                className="inline-flex items-center gap-2 rounded-full border border-fg/15 px-4 py-2 text-sm transition hover:border-fg/40"
+              >
+                <Mail className="h-4 w-4" aria-hidden />
+                بريد
+              </a>
+            )}
+          </div>
         </Card>
 
         <Card className="space-y-4 p-6">
@@ -94,7 +149,7 @@ export function MessageDetail({ message }: { message: ContactMessage }) {
                 onClick={() => handleStatus(s)}
                 className={cn(
                   "rounded-full border px-4 py-2 text-sm transition",
-                  message.status === s
+                  status === s
                     ? "border-accent bg-accent/10 text-accent"
                     : "border-fg/15 text-fg/65 hover:border-fg/40"
                 )}

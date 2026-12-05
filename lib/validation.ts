@@ -3,8 +3,13 @@ import { z } from "zod";
 /* ------------------------- نموذج التواصل ------------------------- */
 export const contactSchema = z.object({
   name: z.string().trim().min(2, "يرجى إدخال اسم قصير").max(80),
-  email: z.string().trim().email("بريد إلكتروني غير صحيح").max(120),
-  phone: z.string().trim().min(5, "يرجى إدخال رقم تواصل صحيح").max(30),
+  // البريد اختياري: كثير من العملاء يفضّلون التواصل بالجوال/واتساب
+  email: z.string().trim().email("بريد إلكتروني غير صحيح").max(120).optional().or(z.literal("")),
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .refine((v) => v.replace(/[^\d]/g, "").length >= 8, "يرجى إدخال رقم جوال صحيح"),
   service_type: z.string().trim().max(60).optional().or(z.literal("")),
   event_date: z
     .string()
