@@ -1,3 +1,5 @@
+import type { SiteTexts } from "./i18n-dict";
+
 export type ProjectStatus = "published" | "draft";
 export type MessageStatus = "new" | "following" | "done";
 
@@ -18,6 +20,8 @@ export interface Profile {
   hero_title: string | null;
   hero_subtitle: string | null;
   hero_images: string[];
+  /** نصوص الواجهة المعدّلة من لوحة التحكم ({ ar: {...}, en: {...} }) */
+  site_texts?: SiteTexts | null;
   role: "admin";
   created_at: string;
   updated_at: string;

@@ -178,7 +178,7 @@ export function SectionHeading({
   as: Heading = "h2",
 }: {
   index?: string | number;
-  kicker?: string;
+  kicker?: React.ReactNode;
   title: React.ReactNode;
   align?: "start" | "center";
   className?: string;

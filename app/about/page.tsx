@@ -8,6 +8,7 @@ import {
   EmptyState,
 } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/Reveal";
+import { T } from "@/components/site/T";
 import { getProfile } from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { portraitUrl } from "@/lib/images";
@@ -15,7 +16,7 @@ import { portraitUrl } from "@/lib/images";
 export const metadata: Metadata = {
   title: "عن المصور",
   description:
-    "تعرّف على المصور عرفات المقرعي وأسلوبه الوثائقي في تصوير الفعاليات والكواليس والاحتفالات والمؤتمرات.",
+    "تعرّف على عرفات المقرعي، مصور فيديو بأسلوب سينمائي وثائقي في تصوير الفعاليات والكواليس والاحتفالات والمؤتمرات.",
   alternates: { canonical: "/about" },
 };
 
@@ -29,9 +30,14 @@ export default async function AboutPage() {
       {/* الترويجة */}
       <Reveal>
         <header className="mb-20 max-w-3xl">
-          <SectionHeading as="h1" index="01" kicker="عن المصور" title="عرفات المقرعي" />
+          <SectionHeading
+            as="h1"
+            index="01"
+            kicker={<T k="aboutPage.kicker" />}
+            title={profile?.full_name ?? "عرفات المقرعي"}
+          />
           <p className="mt-5 text-lg tracking-normal text-accent">
-            {profile?.professional_title ?? "مصور فوتوغرافي"}
+            {profile?.professional_title || <T k="hero.kicker" />}
           </p>
         </header>
       </Reveal>
@@ -76,7 +82,11 @@ export default async function AboutPage() {
           {/* الفلسفة والأسلوب */}
           <section>
             <Reveal>
-              <SectionHeading index="02" kicker="الفلسفة" title="الأسلوب الفني" />
+              <SectionHeading
+                index="02"
+                kicker={<T k="aboutPage.philosophyKicker" />}
+                title={<T k="aboutPage.philosophyTitle" />}
+              />
               <div className="relative mt-8 overflow-hidden rounded-3xl border border-fg/12 bg-bg/40 p-8 sm:p-10">
                 <Quote className="absolute right-6 top-6 h-12 w-12 text-accent/20" />
                 {profile?.philosophy ? (
@@ -86,7 +96,7 @@ export default async function AboutPage() {
                 ) : (
                   <p className="text-fg/65">
                     ستظهر فلسفتك وأسلوبك في التصوير هنا بمجرد إضافتهما من لوحة
-                    التحكم.
+                    التحكم (محتوى الموقع).
                   </p>
                 )}
               </div>
@@ -97,7 +107,11 @@ export default async function AboutPage() {
           {(profile?.services?.length ?? 0) > 0 && (
             <section>
               <Reveal>
-                <SectionHeading index="03" kicker="مجالات" title="أنواع التصوير" />
+                <SectionHeading
+                  index="03"
+                  kicker={<T k="aboutPage.servicesKicker" />}
+                  title={<T k="aboutPage.servicesTitle" />}
+                />
                 <div className="mt-8 flex flex-wrap gap-3">
                   {profile!.services.map((service) => (
                     <Badge key={service} tone="neutral">
@@ -114,7 +128,11 @@ export default async function AboutPage() {
           {(profile?.experience?.length ?? 0) > 0 && (
             <section>
               <Reveal>
-                <SectionHeading index="04" kicker="مسيرة" title="الخبرات والإنجازات" />
+                <SectionHeading
+                  index="04"
+                  kicker={<T k="aboutPage.expKicker" />}
+                  title={<T k="aboutPage.expTitle" />}
+                />
                 <ul className="mt-8 space-y-5">
                   {profile!.experience.map((exp) => (
                     <li
@@ -133,7 +151,11 @@ export default async function AboutPage() {
           {/* روابط مهنية */}
           <section>
             <Reveal>
-              <SectionHeading index="05" kicker="تواصل" title="الروابط المهنية" />
+              <SectionHeading
+                index="05"
+                kicker={<T k="aboutPage.linksKicker" />}
+                title={<T k="aboutPage.linksTitle" />}
+              />
               <div className="mt-8 flex flex-wrap gap-3">
                 {profile?.whatsapp_url && (
                   <a
@@ -142,7 +164,7 @@ export default async function AboutPage() {
                     rel="noopener noreferrer"
                     className="rounded-full border border-fg/15 px-5 py-2.5 text-sm text-fg/70 transition hover:border-accent/50 hover:text-accent"
                   >
-                    واتساب
+                    <T k="contact.whatsapp" />
                   </a>
                 )}
                 {profile?.contact_email && (
@@ -169,15 +191,15 @@ export default async function AboutPage() {
           <Reveal>
             <div className="dark flex flex-col items-start gap-5 rounded-3xl bg-ink-950 p-8 sm:p-10">
               <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                هل ترغب بجلسة تصوير؟
+                <T k="aboutPage.ctaTitle" />
               </h2>
               <p className="max-w-md text-sm leading-relaxed text-white/60">
-                أخبرني عن فكرتك، وسأعمل على تحويلها إلى صورة استثنائية.
+                <T k="aboutPage.ctaDesc" />
               </p>
               <Link href="/contact">
                 <span className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-medium text-on-accent transition hover:bg-accent-light">
-                  ابدأ مشروعك
-                  <ArrowRight className="h-4 w-4" />
+                  <T k="aboutPage.ctaButton" />
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                 </span>
               </Link>
             </div>

@@ -13,6 +13,7 @@ import {
   UserCog,
   MessageSquareQuote,
   X,
+  Type,
 } from "lucide-react";
 
 import { LogoutButton } from "./LogoutButton";
@@ -25,6 +26,7 @@ const navItems = [
   { href: "/admin/messages", label: "الرسائل", icon: MessageSquare },
   { href: "/admin/testimonials", label: "آراء العملاء", icon: MessageSquareQuote },
   { href: "/admin/content", label: "محتوى الموقع", icon: Settings },
+  { href: "/admin/texts", label: "نصوص الموقع", icon: Type },
   { href: "/admin/account", label: "الحساب والأمان", icon: UserCog },
 ];
 

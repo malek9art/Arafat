@@ -48,7 +48,7 @@ export default async function AdminProjectsPage() {
       {projects.length === 0 ? (
         <EmptyState
           title="لا توجد مشاريع بعد"
-          description="أنشئ أول مشروع فوتوغرافي ليكون معروضًا في المعرض."
+          description="أنشئ أول مشروع ليكون معروضًا في المعرض."
         >
           <Link href="/admin/projects/new">
             <Button variant="gold">

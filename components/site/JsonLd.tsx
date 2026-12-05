@@ -14,10 +14,10 @@ export function JsonLd({
   siteUrl?: string;
 }) {
   const name = profile?.full_name ?? "عرفات المقرعي";
-  const jobTitle = profile?.professional_title ?? "مصور فوتوغرافي";
+  const jobTitle = profile?.professional_title || "مصور فيديو";
   const description =
     profile?.tagline ||
-    "مصور فوتوغرافي متخصص في الفعاليات، الكواليس، الاحتفالات، والمؤتمرات.";
+    "مصور فيديو متخصص في تصوير الفعاليات، الكواليس، الاحتفالات، والمؤتمرات.";
 
   const sameAs = socialLinks
     .map((l) => l.url)

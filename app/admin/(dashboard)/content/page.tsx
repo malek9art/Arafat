@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Type } from "lucide-react";
 
 import { SiteSettingsForm } from "@/components/admin/SiteSettingsForm";
 import { CategoryManager } from "@/components/admin/CategoryManager";
@@ -53,6 +55,33 @@ export default async function AdminContentPage() {
           عدّل الهوية، النصوص، التصنيفات، والروابط الاجتماعية — كل التغييرات تظهر
           فورًا على الموقع.
         </p>
+        {/* تنقّل سريع بين أقسام الصفحة */}
+        <nav aria-label="أقسام الصفحة" className="mt-6 flex flex-wrap gap-2">
+          {[
+            ["#identity", "الهوية"],
+            ["#portrait", "الصورة الشخصية"],
+            ["#pages", "النبذة والخدمات"],
+            ["#contact", "التواصل وواتساب"],
+            ["#hero", "واجهة الرئيسية"],
+            ["#categories", "التصنيفات"],
+            ["#social", "الروابط الاجتماعية"],
+          ].map(([href, label]) => (
+            <a
+              key={href}
+              href={href}
+              className="rounded-full border border-fg/15 px-3.5 py-1.5 text-xs text-fg/70 transition hover:border-accent/50 hover:text-accent"
+            >
+              {label}
+            </a>
+          ))}
+          <Link
+            href="/admin/texts"
+            className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3.5 py-1.5 text-xs font-medium text-accent transition hover:bg-accent/20"
+          >
+            <Type aria-hidden className="h-3.5 w-3.5" />
+            عناوين الأقسام والأزرار ← نصوص الموقع
+          </Link>
+        </nav>
       </header>
 
       <section className="rounded-2xl border border-fg/12 bg-bg/40 p-6 sm:p-8">

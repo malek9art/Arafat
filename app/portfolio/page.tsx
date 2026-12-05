@@ -3,13 +3,14 @@ import { Suspense } from "react";
 import { PortfolioGallery } from "@/components/site/PortfolioGallery";
 import { SectionHeading, Spinner } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/Reveal";
+import { T } from "@/components/site/T";
 import { getCategories, getGalleryImages } from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 
 export const metadata = {
   title: "الأعمال",
   description:
-    "معرض أعمال عرفات المقرعي: صور فعاليات وكواليس واحتفالات ومؤتمرات، قابلة للتصفية والعرض بملء الشاشة.",
+    "معرض أعمال عرفات المقرعي في تصوير الفيديو: لقطات من الفعاليات والكواليس والاحتفالات والمؤتمرات، قابلة للتصفية والعرض بملء الشاشة.",
   alternates: { canonical: "/portfolio" },
 };
 
@@ -28,10 +29,14 @@ export default async function PortfolioPage() {
     <div className="container-luxe pt-16 sm:pt-24">
       <Reveal>
         <header className="mb-16 max-w-3xl sm:mb-20">
-          <SectionHeading as="h1" index="01" kicker="المعرض" title="أعمال فوتوغرافية" />
+          <SectionHeading
+            as="h1"
+            index="01"
+            kicker={<T k="portfolio.kicker" />}
+            title={<T k="portfolio.title" />}
+          />
           <p className="mt-6 text-lg leading-[1.9] tracking-normal text-fg/60">
-            مجموعة منتقاة من الصور والمشاريع الفوتوغرافية. اضغط على أي صورة لعرضها
-            بجودة عالية والتنقل بينها بسلاسة.
+            <T k="portfolio.intro" />
           </p>
         </header>
       </Reveal>
