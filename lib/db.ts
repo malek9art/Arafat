@@ -1,3 +1,4 @@
+import { cache } from "react";
 import "server-only";
 
 import type {
@@ -34,7 +35,8 @@ function isConnectionError(e: unknown): boolean {
  * المصور / إعدادات الموقع
  * ---------------------------------------------------------------- */
 
-export async function getProfile(): Promise<Profile | null> {
+// cache: التخطيط والصفحة وبيانات SEO تطلب الملف نفسه في الطلب الواحد — استعلام واحد يكفي
+export const getProfile = cache(async function getProfile(): Promise<Profile | null> {
   try {
     const supabase = await createServiceClient();
     const { data, error } = await supabase
@@ -48,7 +50,7 @@ export async function getProfile(): Promise<Profile | null> {
     if (isConnectionError(e)) return null;
     throw new Error(`getProfile: ${(e as Error).message}`);
   }
-}
+});
 
 /* ----------------------------------------------------------------
  * التصنيفات

@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 
 interface PhotographyHeroProps {
   name: string;
+  /** المسمى المهني من «محتوى الموقع» (مثل: مصور فيديو) */
+  kicker?: string | null;
   statement?: string | null;
   role?: string | null;
   heroImages: string[];
@@ -26,12 +28,13 @@ interface PhotographyHeroProps {
  */
 export function PhotographyHero({
   name,
+  kicker,
   statement,
   role,
   heroImages,
   portrait,
 }: PhotographyHeroProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [reduced, setReduced] = React.useState(false);
   const [active, setActive] = React.useState(0);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
@@ -166,7 +169,7 @@ export function PhotographyHero({
         <div className="flex items-center gap-3 text-white/65">
           <span className="h-px w-10 bg-white/30" />
           <span className="text-2xs font-medium uppercase tracking-[0.3em]">
-            {t("hero.kicker")}
+            {(locale === "ar" && kicker?.trim()) || t("hero.kicker")}
           </span>
         </div>
 

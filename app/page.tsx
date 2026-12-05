@@ -61,6 +61,7 @@ export default async function HomePage() {
     <>
       <PhotographyHero
         name={name}
+        kicker={profile?.professional_title ?? null}
         statement={profile?.hero_subtitle ?? profile?.tagline ?? null}
         role={profile?.hero_title ?? null}
         heroImages={heroImages}

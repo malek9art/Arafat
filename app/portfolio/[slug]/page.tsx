@@ -1,5 +1,7 @@
 import { originalImageUrl } from "@/lib/images";
 import { notFound } from "next/navigation";
+
+import { T } from "@/components/site/T";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, CalendarDays, Folder, ImageIcon } from "lucide-react";
@@ -195,17 +197,17 @@ export default async function ProjectDetailPage({
           <div className="rounded-3xl border border-fg/12 bg-bg/50 p-10 text-center sm:p-14">
             <SectionHeading
               index=""
-              kicker="هل أعجبتك هذه الأعمال؟"
-              title="أحرّك أفكارك بالصورة"
+              kicker={<T k="project.ctaKicker" />}
+              title={<T k="project.ctaTitle" />}
               align="center"
               className="[&_h2]:text-2xl"
             />
             <p className="mx-auto mt-4 max-w-xl text-fg/65">
-              تواصل معي لتحقيق مشروعك الفوتوغرافي القادم.
+              <T k="portfolio.projectCta" />
             </p>
             <Link href="/contact" className="mt-8 inline-block">
               <Button variant="gold" size="lg">
-                ابدأ مشروعك
+                <T k="aboutPage.ctaButton" />
               </Button>
             </Link>
           </div>

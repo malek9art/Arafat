@@ -64,8 +64,7 @@ export function Footer({
               {profile?.full_name ?? "عرفات المقرعي"}
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-fg/65">
-              {profile?.tagline ||
-                "مصور فوتوغرافي يختزل الضوء واللحظة في صور تبقى أثرًا طويلًا."}
+              {profile?.tagline || t("footer.tagline")}
             </p>
             <p className="text-2xs font-medium uppercase tracking-widest text-fg/65">
               {t("hero.role")}

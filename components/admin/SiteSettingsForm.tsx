@@ -8,6 +8,7 @@ import { updateProfile, updatePortrait } from "@/lib/actions/content";
 import { actionErrorMessage, compressImageForUpload } from "@/lib/client-image";
 import { cardImageUrl, portraitUrl as buildPortraitUrl } from "@/lib/images";
 import { cn } from "@/lib/utils";
+import { useUnsavedWarning } from "./useUnsavedWarning";
 import { PROFILE_LIMITS } from "@/lib/limits";
 
 const MAX_HERO = 6;
@@ -41,10 +42,14 @@ interface SiteSettingsFormProps {
 
 export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsFormProps) {
   const [hero, setHero] = React.useState<string[]>(profile.hero_images);
-  const toggleHero = (path: string) =>
+  const [dirty, setDirty] = React.useState(false);
+  useUnsavedWarning(dirty);
+  const toggleHero = (path: string) => {
+    setDirty(true);
     setHero((cur) =>
       cur.includes(path) ? cur.filter((p) => p !== path) : cur.length >= MAX_HERO ? cur : [...cur, path]
     );
+  };
   const [loading, setLoading] = React.useState(false);
   const [portraitLoading, setPortraitLoading] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -63,6 +68,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
       form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
       const res = await updateProfile(new FormData(form));
       if (res.ok) {
+        setDirty(false);
         setSuccess("تم حفظ الإعدادات — التغييرات ظاهرة الآن في الموقع.");
         setTimeout(() => setSuccess(""), 4000);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -110,7 +116,14 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-10">
+    <form
+      onSubmit={handleSubmit}
+      onInput={(e) => {
+        // رفع الصورة الشخصية يُحفظ فورًا ولا يُعدّ تغييرًا معلّقًا
+        if ((e.target as HTMLInputElement).type !== "file") setDirty(true);
+      }}
+      className="space-y-10"
+    >
       {error && (
         <div
           role="alert"
@@ -126,7 +139,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
       )}
 
       {/* الهوية */}
-      <section>
+      <section id="identity" className="scroll-mt-24">
         <h3 className="mb-5 text-lg font-medium tracking-wide">الهوية</h3>
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
@@ -146,8 +159,13 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
               name="professional_title"
               maxLength={150}
               defaultValue={profile.professional_title}
+              placeholder="مثال: مصور فيديو"
+              aria-describedby="professional_title-hint"
               required
             />
+            <p id="professional_title-hint" className="mt-1.5 text-xs text-fg/45">
+              يظهر فوق اسمك في الواجهة، وفي صفحة «عن المصور»، وعنوان الموقع في محركات البحث.
+            </p>
           </div>
         </div>
         <div className="mt-6">
@@ -163,7 +181,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
       </section>
 
       {/* الصورة الشخصية */}
-      <section>
+      <section id="portrait" className="scroll-mt-24">
         <h3 className="mb-5 text-lg font-medium tracking-wide">
           الصورة الشخصية
         </h3>
@@ -195,7 +213,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
       </section>
 
       {/* محتوى الصفحات */}
-      <section>
+      <section id="pages" className="scroll-mt-24">
         <h3 className="mb-5 text-lg font-medium tracking-wide">محتوى الصفحات</h3>
         <div className="space-y-6">
           <div>
@@ -239,7 +257,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
               name="services"
               rows={4}
               defaultValue={profile.services.join("\n")}
-              placeholder={"جلسات تصوير شخصية\nتصوير أزياء\nتصوير سفر"}
+              placeholder={"تصوير المناسبات\nتصوير المؤتمرات والفعاليات\nتصوير الكواليس BTS"}
               aria-describedby="services-hint"
             />
             <p id="services-hint" className="mt-1.5 text-xs text-fg/45">
@@ -264,7 +282,7 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
       </section>
 
       {/* بيانات التواصل */}
-      <section>
+      <section id="contact" className="scroll-mt-24">
         <h3 className="mb-5 text-lg font-medium tracking-wide">
           بيانات التواصل والروابط
         </h3>
@@ -397,16 +415,14 @@ export function SiteSettingsForm({ profile, heroOptions = [] }: SiteSettingsForm
         </div>
       </section>
 
-      <div className="flex items-center gap-4">
-        <Button type="submit" variant="solid" size="lg" disabled={loading}>
-          {loading ? (
-            "جارٍ الحفظ..."
-          ) : (
-            <>
-              <Save className="h-4 w-4" />
-              حفظ الإعدادات
-            </>
-          )}
+      {/* شريط حفظ ثابت أسفل الشاشة: الحفظ متاح من أي مكان في النموذج */}
+      <div className="sticky bottom-3 z-20 mr-16 flex items-center justify-between gap-3 rounded-2xl border border-fg/12 bg-bg/95 px-4 py-3 shadow-lg backdrop-blur lg:mr-0">
+        <p className="text-xs text-fg/60" aria-live="polite">
+          {loading ? "جارٍ الحفظ…" : dirty ? "لديك تغييرات غير محفوظة" : "كل التغييرات محفوظة"}
+        </p>
+        <Button type="submit" variant="solid" size="md" disabled={loading}>
+          <Save className="h-4 w-4" />
+          {loading ? "جارٍ الحفظ…" : "حفظ"}
         </Button>
       </div>
     </form>

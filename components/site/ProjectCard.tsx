@@ -65,7 +65,7 @@ export function ProjectCard({
         </h3>
         {variant !== "compact" && (
           <p className="mt-2 text-sm text-white/65">
-            {project.project_date ? formatDate(project.project_date) : "تصوير فوتوغرافي"}
+            {project.project_date ? formatDate(project.project_date) : "تصوير فيديو"}
           </p>
         )}
         <div className="mt-4 flex items-center gap-2 text-sm text-accent-light opacity-0 transition-all duration-500 group-hover:opacity-100">

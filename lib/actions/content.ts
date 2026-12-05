@@ -14,6 +14,8 @@ import {
   type ProfileInput,
 } from "../validation";
 import { slugify } from "../utils";
+import { dicts, type Locale, type SiteTexts } from "../i18n-dict";
+import { SITE_TEXT_KEYS, SITE_TEXT_MAX } from "../site-texts";
 import {
   SOCIAL_PLATFORMS,
   buildSocialUrl,
@@ -32,8 +34,8 @@ export async function updateProfile(
   const profile = await requireAdmin();
 
   const raw = Object.fromEntries(formData.entries());
-  const services = parseList(raw.services);
-  const experience = parseList(raw.experience);
+  const services = parseList(raw.services, { stripBullets: true });
+  const experience = parseList(raw.experience, { stripBullets: true });
   const heroImages = parseList(raw.hero_images);
 
   // واتساب: يقبل رقمًا (05… أو +966…) أو رابطًا كاملًا
@@ -376,13 +378,61 @@ export async function moveSocialLink(linkId: string, direction: "up" | "down"): 
  * الأدوات
  * ------------------------------------------------------------------ */
 
-function parseList(value: unknown): string[] {
+function parseList(value: unknown, { stripBullets = false } = {}): string[] {
   if (Array.isArray(value)) return value as string[];
   if (typeof value === "string") {
     return value
       .split("\n")
-      .map((v) => v.trim())
+      // إزالة رموز التعداد التي يكتبها المستخدم (· • - *)؛ الموقع يضيف علامته الخاصة
+      .map((v) => (stripBullets ? v.trim().replace(/^[·•▪●◦\-–—*]+\s*/, "") : v).trim())
       .filter(Boolean);
   }
   return [];
+}
+
+/* ------------------------------------------------------------------
+ * نصوص الموقع (عناوين الأقسام والأزرار والرسائل)
+ * تُحفظ فقط القيم المختلفة عن الافتراضية، فيبقى أي تحسين مستقبلي
+ * للنصوص الافتراضية ساريًا على ما لم يُعدَّل.
+ * ------------------------------------------------------------------ */
+export async function updateSiteTexts(
+  payload: Partial<Record<Locale, Record<string, string>>>
+): Promise<{ ok: true; saved: SiteTexts } | { ok: false; error: string; key?: string }> {
+  const profile = await requireAdmin();
+
+  const saved: SiteTexts = {};
+  for (const locale of ["ar", "en"] as const) {
+    const input = payload?.[locale];
+    if (!input || typeof input !== "object") continue;
+    const out: Record<string, string> = {};
+    for (const [key, raw] of Object.entries(input)) {
+      if (!SITE_TEXT_KEYS.has(key) || typeof raw !== "string") continue;
+      const value = raw.replace(/\r\n/g, "\n").trim();
+      if (value.length > SITE_TEXT_MAX) {
+        return {
+          ok: false,
+          key,
+          error: `النص طويل جدًا (${value.length} حرفًا) — الحد الأقصى ${SITE_TEXT_MAX} حرف.`,
+        };
+      }
+      // فارغ أو مطابق للافتراضي ← لا حاجة لحفظه (يُستخدم الافتراضي)
+      if (!value || value === dicts[locale][key]) continue;
+      out[key] = value;
+    }
+    if (Object.keys(out).length) saved[locale] = out;
+  }
+
+  const supabase = await createServiceClient();
+  const { error } = await supabase.from("profiles").update({ site_texts: saved }).eq("id", profile.id);
+  if (error) {
+    console.error("updateSiteTexts failed:", error.message);
+    if (/site_texts/.test(error.message)) {
+      return { ok: false, error: "قاعدة البيانات تحتاج تحديثًا (الترحيلة 007). تواصل مع المطوّر." };
+    }
+    return { ok: false, error: "تعذّر حفظ النصوص. حاول مرة أخرى." };
+  }
+
+  revalidatePublic();
+  revalidatePath("/admin", "layout");
+  return { ok: true, saved };
 }
